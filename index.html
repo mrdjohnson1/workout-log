@@ -391,7 +391,7 @@ function z2Card(w){
   const opts = Z2.map(([g, l]) => `<optgroup label="${g}">` + l.map(([id, n, d]) => `<option value="${id}"${e.r === id ? " selected" : ""}>${n} (${d})</option>`).join("") + "</optgroup>").join("");
   return `<h3 class="grp">Zone 2 Ride (TrainerRoad)</h3><article class="ex meal${dn}" data-k="${k}">
     <select data-z2="${k}" aria-label="Choose a TrainerRoad ride"><option value="">Pick a ride (optional)</option>${opts}</select>
-    ${e.r === "ramp-test" ? `<div class="r2"><label><small>Ride time</small><input data-f="rt" inputmode="numeric" placeholder="mm:ss" value="${esc(e.rt)}" aria-label="Ramp test ride time"></label><label><small>FTP (watts)</small><input data-f="ftp" inputmode="numeric" placeholder="W" value="${esc(e.ftp)}" aria-label="FTP result in watts"></label></div>` : ""}
+    ${e.r === "ramp-test" ? `<div class="r2"><label><small>Ride time</small><input data-f="rt" inputmode="numeric" placeholder="0:00" maxlength="5" value="${esc(e.rt)}" aria-label="Ramp test ride time"></label><label><small>FTP (watts)</small><input data-f="ftp" inputmode="numeric" placeholder="W" value="${esc(e.ftp)}" aria-label="FTP result in watts"></label></div>` : ""}
     <div class="hint">${e.r === "no-workout" ? "No ride today. Tap the check to mark the day done." : e.r === "ramp-test" ? "Ramp Test: the power steps up every minute until you can't hold it, and TrainerRoad sets your FTP from the result. Do it rested, not the day after a hard leg day. Log how long you lasted and the FTP it gives you." : `${x ? `${x[1]}: ${x[2]}. ` : `Suggested: ${ui.day === 5 ? "Lazy Mountain -2 on Saturday" : "Taku -1 on Sunday"}. `}Easy pace; finish fresher than you started. Skip it if Monday's lifts are dropping.`}</div>
     <div class="simple"><input class="txt" data-f="n" placeholder="Notes (avg HR, watts)" value="${esc(e.n)}" aria-label="Notes"><button class="chk" data-f="d" aria-label="Mark done">✓</button></div></article>`;
 }
@@ -957,6 +957,8 @@ document.addEventListener("click", ev => {
 });
 function resetTimer(){ clearInterval(tm.id); releaseLock(); tm = {run: false, start: 0, acc: 0, id: 0, lock: null}; }
 document.addEventListener("input", ev => {
+  if (ev.target.dataset && ev.target.dataset.f === "rt") { const dg = ev.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(-4);
+    ev.target.value = dg ? `${dg.length > 2 ? dg.slice(0, -2) : "0"}:${dg.slice(-2).padStart(2, "0")}` : ""; }
   const i = ev.target; if (!i.dataset.f) return;
   const k = i.closest(".ex").dataset.k, e = logs[k] = logs[k] || {};
   e[i.dataset.f] = i.value.trim();
