@@ -144,6 +144,9 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <p>No pec deck machine? The Pec Deck card has a dropdown for Flat DB Bench Chest Fly. No reverse pec deck? The Reverse Pec Deck card (Shoulders day) has a dropdown for Cable Reverse Fly or Bent-Over DB Fly. No Smith Machine? The Smith Machine Standing Calf Raise card (Legs + Abs day) has a dropdown for Seated Calf Raise or Standing DB One-Leg Calf Raise (one dumbbell, each leg). DB Step-Up works on a box, bench or aerobic step; pick a height that puts your knee at about 90 degrees. Plank, Reverse Crunch and Hanging Knee Raise are body weight only, so they have no weight box. Back day rows: Chest-Supported Row every week. Machine High Row on odd weeks and One-Arm DB Row (3 x 8-12 each arm, double progression) on even weeks, in both the Lift and HIIT versions. The Machine High Row card has a dropdown for Seated Cable Row, Incline Bench Cable Pull or Bent-Over Row; each adds 2.5 lb a week, like the high row. Shoulder limiting your range of motion? Both Assisted Dips cards (Chest day and Arms day) have a dropdown for Seated Tricep Pushdown. Each swap keeps the planned sets and reps.</p>
       <p>Swaps are picked per week and work in the warm-up week too. Each one has its own starting weight on the Start screen and moves up 5 lb when you hit the top of the reps on every set. The original exercise holds its target while it's swapped out.</p>
     </details>
+    <details><summary>Ramp Test and skipped rides</summary>
+      <p>The Zone 2 ride list also has Ramp Test (FTP Test). Pick it to log how long the ride lasted and the FTP TrainerRoad gives you. Pick No Workout on a weekend you don't ride, then tap the check to mark the day done.</p>
+    </details>
     <details><summary>Holidays (gym closed)</summary>
       <p>Weekday holidays are days off you can mark done: Thanksgiving 2026 (warm-up week), Christmas Day 2026 (Week 4, Friday), New Year's Day 2027 (Week 5, Friday) and Thanksgiving 2027 (Week 52, Thursday). Christmas Day 2027 and New Year's Day 2028 fall on Saturdays, so those weeks don't change.</p>
       <p>In a holiday week nothing is skipped. Shoulders and Arms are combined into one session with their full sets and reps (one dead hang and one cardio at the end), and the other workouts keep the week's order on the open weekdays. Lift and HIIT versions both follow this.</p>
@@ -352,7 +355,7 @@ function mealSection(t){
 function weekendTabs(wk){
   return [5, 6].map(i => { const date = isoD(weekDate(wk, i)), n = ["bf", "lu", "di"].filter(s => (logs[mealKey(date, s)] || {}).m).length, full = n === 3;
     const z = (logs[z2Key(wk, i)] || {}).d;
-    return `<button class="tab${full ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${i === 5 ? "Sat" : "Sun"}</b><small>${wk % 12 === 0 && i === 5 ? "Test" : full ? "Done" : z ? "Rode" : "Z2 Ride"}</small></button>`; }).join("");
+    return `<button class="tab${full ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${i === 5 ? "Sat" : "Sun"}</b><small>${wk % 12 === 0 && i === 5 ? "Test" : full ? "Done" : z ? z2Tab(logs[z2Key(wk, i)]) : "Z2 Ride"}</small></button>`; }).join("");
 }
 function renderMealDay(wk){
   const t = weekDate(wk, ui.day);
@@ -376,8 +379,11 @@ function snackSection(date){
     <div class="hint">${l.length ? `Snacks today: ${tot} cal. ` : ""}From the plan's Smart Snacks list. Anything over about 100 calories comes out of that night's cookies or a slightly smaller meal.</div></article>`;
 }
 const Z2 = [
-  ["Recommended", [["taku-1", "Taku -1", "30 min, IF 0.52"], ["lazy-mountain-2", "Lazy Mountain -2", "45 min, IF 0.49"], ["recess-4", "Recess -4", "45 min, IF 0.50"], ["lazy-mountain", "Lazy Mountain", "60 min, IF 0.49"], ["pettit", "Pettit", "60 min, easy"]]]
+  ["Recommended", [["taku-1", "Taku -1", "30 min, IF 0.52"], ["lazy-mountain-2", "Lazy Mountain -2", "45 min, IF 0.49"], ["recess-4", "Recess -4", "45 min, IF 0.50"], ["lazy-mountain", "Lazy Mountain", "60 min, IF 0.49"], ["pettit", "Pettit", "60 min, easy"]]],
+  ["Test", [["ramp-test", "Ramp Test (FTP Test)", "to failure"]]],
+  ["Skip", [["no-workout", "No Workout", "skip today"]]]
 ];
+const z2Tab = e => !e.d ? "" : e.r === "no-workout" ? "No ride" : e.r === "ramp-test" ? "FTP" : "Rode";
 const Z2BY = Object.fromEntries(Z2.flatMap(g => g[1]).map(x => [x[0], x]));
 const z2Key = (w, d) => `${w}|${d}|Z2`;
 function z2Card(w){
@@ -385,7 +391,8 @@ function z2Card(w){
   const opts = Z2.map(([g, l]) => `<optgroup label="${g}">` + l.map(([id, n, d]) => `<option value="${id}"${e.r === id ? " selected" : ""}>${n} (${d})</option>`).join("") + "</optgroup>").join("");
   return `<h3 class="grp">Zone 2 Ride (TrainerRoad)</h3><article class="ex meal${dn}" data-k="${k}">
     <select data-z2="${k}" aria-label="Choose a TrainerRoad ride"><option value="">Pick a ride (optional)</option>${opts}</select>
-    <div class="hint">${x ? `${x[1]}: ${x[2]}. ` : `Suggested: ${ui.day === 5 ? "Lazy Mountain -2 on Saturday" : "Taku -1 on Sunday"}. `}Easy pace; finish fresher than you started. Skip it if Monday's lifts are dropping.</div>
+    ${e.r === "ramp-test" ? `<div class="r2"><label><small>Ride time</small><input data-f="rt" inputmode="numeric" placeholder="mm:ss" value="${esc(e.rt)}" aria-label="Ramp test ride time"></label><label><small>FTP (watts)</small><input data-f="ftp" inputmode="numeric" placeholder="W" value="${esc(e.ftp)}" aria-label="FTP result in watts"></label></div>` : ""}
+    <div class="hint">${e.r === "no-workout" ? "No ride today. Tap the check to mark the day done." : e.r === "ramp-test" ? "Ramp Test: the power steps up every minute until you can't hold it, and TrainerRoad sets your FTP from the result. Do it rested, not the day after a hard leg day. Log how long you lasted and the FTP it gives you." : `${x ? `${x[1]}: ${x[2]}. ` : `Suggested: ${ui.day === 5 ? "Lazy Mountain -2 on Saturday" : "Taku -1 on Sunday"}. `}Easy pace; finish fresher than you started. Skip it if Monday's lifts are dropping.`}</div>
     <div class="simple"><input class="txt" data-f="n" placeholder="Notes (avg HR, watts)" value="${esc(e.n)}" aria-label="Notes"><button class="chk" data-f="d" aria-label="Mark done">✓</button></div></article>`;
 }
 const PREW = [{"id":"pw-ricehoney","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"At home","name":"Rice cakes and honey (2 rice cakes + 1 tbsp honey)","cal":128,"p":null,"c":31,"f":0.5,"fib":null,"est":true,"cookie":false,"note":"Fastest option; no prep"},{"id":"pw-ricecakes","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"At home","name":"Plain rice cakes (4)","cal":120,"p":null,"c":29,"f":0.5,"fib":null,"est":true,"cookie":false,"note":"Add cinnamon for flavor"},{"id":"pw-toast","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"At home","name":"White toast and jam (1 slice + 1.5 tbsp)","cal":133,"p":null,"c":31,"f":1,"fib":null,"est":true,"cookie":false,"note":""},{"id":"pw-pretzels","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"At home","name":"Unsalted pretzels (1.25 oz)","cal":125,"p":null,"c":29,"f":1,"fib":null,"est":true,"cookie":false,"note":""},{"id":"pw-graham","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"At home","name":"Graham crackers (3 full sheets)","cal":158,"p":null,"c":31.5,"f":3.5,"fib":null,"est":true,"cookie":false,"note":""},{"id":"pw-fruitsnacks","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"At home","name":"Fruit snacks or gummies (about 30 g carbs per label)","cal":120,"p":null,"c":30,"f":0,"fib":null,"est":true,"cookie":false,"note":"Easy to carry to the gym"},{"id":"pw-banana","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"At home","name":"Banana (1 medium)","cal":108,"p":null,"c":27,"f":0,"fib":null,"est":true,"cookie":false,"note":"Cheapest option"},{"id":"pw-huma-strawberries","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"Huma Chia Energy Gel, caffeine-free","name":"Huma Chia Energy Gel, Strawberries","cal":100,"p":null,"c":23.5,"f":0.25,"fib":null,"est":true,"cookie":false,"note":"1 gel, 15 to 30 minutes before training"},{"id":"pw-huma-blueberries","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"Huma Chia Energy Gel, caffeine-free","name":"Huma Chia Energy Gel, Blueberries","cal":100,"p":null,"c":23.5,"f":0.25,"fib":null,"est":true,"cookie":false,"note":"1 gel, 15 to 30 minutes before training"},{"id":"pw-huma-mangoes","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"Huma Chia Energy Gel, caffeine-free","name":"Huma Chia Energy Gel, Mangoes","cal":100,"p":null,"c":23.5,"f":0.25,"fib":null,"est":true,"cookie":false,"note":"1 gel, 15 to 30 minutes before training"},{"id":"pw-huma-apples","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"Huma Chia Energy Gel, caffeine-free","name":"Huma Chia Energy Gel, Apples and Cinnamon (seasonal)","cal":100,"p":null,"c":23.5,"f":0.25,"fib":null,"est":true,"cookie":false,"note":"1 gel, 15 to 30 minutes before training"},{"id":"pw-pretzels-road","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"On the road","name":"Pretzels, lowest-sodium bag (about 1.25 oz)","cal":116,"p":null,"c":29,"f":null,"fib":null,"est":true,"cookie":false,"note":""},{"id":"pw-oat-banana","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"On the road","name":"Quaker Original instant oatmeal + banana (longer sessions)","cal":184,"p":null,"c":46,"f":null,"fib":null,"est":true,"cookie":false,"note":""},{"id":"pw-cookie-1l","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"Evening workouts (counts as that night's cookies)","name":"1 large Publix chocolate chip cookie","cal":160,"p":null,"c":21,"f":8,"fib":null,"est":false,"cookie":true,"note":""},{"id":"pw-cookie-2s","plan":"Pre-Workout Snacks","type":"Pre-workout","grp":"Evening workouts (counts as that night's cookies)","name":"2 small Publix chocolate chip cookies","cal":180,"p":null,"c":24,"f":9,"fib":null,"est":false,"cookie":true,"note":""}];
@@ -746,7 +753,7 @@ function renderNav(){
     const done = d.items.filter(x => (logs[wuKey(i, swapIt(0, x).name)] || {}).d).length, full = d.off ? !!(logs[offKey(0, i)] || {}).d : done === d.items.length;
     return `<button class="tab${full ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${SHORT[d.day]}</b><small>${full ? "Done" : d.short}</small></button>`;
   }).join("") + [5, 6].map(i => { const z = (logs[z2Key(0, i)] || {}).d;
-    return `<button class="tab${z ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${i === 5 ? "Sat" : "Sun"}</b><small>${z ? "Rode" : "Z2 Ride"}</small></button>`; }).join("");
+    return `<button class="tab${z ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${i === 5 ? "Sat" : "Sun"}</b><small>${z ? z2Tab(logs[z2Key(0, i)]) : "Z2 Ride"}</small></button>`; }).join("");
   else if (ui.week <= 0) { $("tabs").innerHTML = ""; } else $("tabs").innerHTML = P.weeks[ui.week - 1].map((d, i) => {
     const hm = isHiit(ui.week, i), lifts = dayItems(ui.week, i).filter(x => x.kind !== "interval");
     const done = lifts.filter(x => (logs[itemKey(ui.week, i, x, hm)] || {}).d).length;
@@ -1031,7 +1038,7 @@ function buildXlsx(){
     wr.push({cells: ["", "", "", "", "", ""]});
   });
   [5, 6].forEach(d => { const e = logs[z2Key(0, d)]; if (!e) return; const z = e.r && Z2BY[e.r];
-    wr.push({cells: [`${d === 5 ? "Saturday" : "Sunday"}, ${dstr(weekDate(0, d))}: Zone 2 ride`, "", "", "", "", ""], s: 3}, {cells: [z ? z[1] : "Zone 2 ride", z ? z[2] : "", "", "", e.d ? "Yes" : "", e.n || ""]}, {cells: ["", "", "", "", "", ""]}); });
+    wr.push({cells: [`${d === 5 ? "Saturday" : "Sunday"}, ${dstr(weekDate(0, d))}: Zone 2 ride`, "", "", "", "", ""], s: 3}, {cells: [z ? z[1] : "Zone 2 ride", z ? z[2] : "", e.rt ? `Time ${e.rt}` : "", e.ftp ? `FTP ${e.ftp} W` : "", e.d ? "Yes" : "", e.n || ""]}, {cells: ["", "", "", "", "", ""]}); });
   sheets.push(["Warm-up Week", sheetXml(wr, [34, 22, 10, 8, 7, 34])]);
   const mr = [{cells: ["Date", "Type", "What you drank", "List", "Calories", "Protein (g)", "Carbs (g)", "Fat (g)", "Fiber (g)"], s: 2}];
   const mdates = [...new Set([...Object.keys(logs).filter(k => /^(wlog|h2o|drink)\|/.test(k)).map(k => "x|" + k.split("|")[1]), ...Object.keys(logs).filter(k => k.startsWith("meal|") && MBY[(logs[k] || {}).m]), ...Object.keys(logs).filter(k => k.startsWith("snack|") && snList(k.split("|")[1]).length)].map(k => k.split("|")[1]))].sort();
@@ -1067,7 +1074,7 @@ function buildXlsx(){
     });
     [5, 6].forEach(d => { const e = logs[z2Key(w, d)]; if (!e) return;
       rows.push({cells: [`${d === 5 ? "Saturday" : "Sunday"}, ${dstr(weekDate(w, d))}: Zone 2 ride`, "", "", "", "", "", "", ""], s: 3},
-        {cells: [e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "Zone 2 ride", "Zone 2", e.r && Z2BY[e.r] ? Z2BY[e.r][2] : "", "", "", "", e.d ? "Yes" : "", e.n || ""]}, {cells: ["", "", "", "", "", "", "", ""]}); });
+        {cells: [e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "Zone 2 ride", "Zone 2", e.r && Z2BY[e.r] ? Z2BY[e.r][2] : "", e.rt ? `Time ${e.rt}` : "", e.ftp ? `FTP ${e.ftp} W` : "", "", e.d ? "Yes" : "", e.n || ""]}, {cells: ["", "", "", "", "", "", "", ""]}); });
     sheets.push([`Week ${w}`, sheetXml(rows, [34, 20, 22, 11, 10, 8, 7, 34])]);
   });
   const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`;
@@ -1115,7 +1122,7 @@ function logsFromCsv(text){
     if (wk.toLowerCase() === "meal") { const sl = MSLOTS.find(x => x[1] === ex), nm = g(col("target")), m = [...PREW, ...MEALS].find(x => x.name === nm && (!g(cD + 1) || x.plan === g(cD + 1))) || [...PREW, ...MEALS].find(x => x.name === nm);
       if (sl && m && /^\d{4}-\d\d-\d\d$/.test(g(cD))) { out[mealKey(g(cD), sl[0])] = {m: m.id}; n++; } continue; }
     if (wk.toLowerCase() === "warm-up" && ex === "Zone 2 Ride") { const d = g(cD) === "Sat" ? 5 : g(cD) === "Sun" ? 6 : -1, z = Object.values(Z2BY).find(q => q[1] === g(col("target"))), e = {};
-      if (z) e.r = z[0]; if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; if (g(cN)) e.n = g(cN);
+      if (z) e.r = z[0]; if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; if (g(cN)) e.n = g(cN); if (g(cWt)) e.rt = g(cWt); if (g(cR)) e.ftp = g(cR);
       if (d > 0 && Object.keys(e).length) { out[z2Key(0, d)] = e; n++; } continue; }
     if (wk.toLowerCase() === "warm-up") { const di = Object.values(SHORT).indexOf(g(cD)); if (di >= 0 && WU[di].items.some(x => x.name === ex || (SWAPS[x.name] || []).some(a => a[0] === ex))) { const e = {}; if (g(cWt)) e.w = g(cWt); if (g(cR)) e.r = g(cR); if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; if (g(cN)) e.n = g(cN); if (Object.keys(e).length) { out[wuKey(di, ex)] = e; n++; } } continue; }
     if (wk.toLowerCase() === "water" || wk.toLowerCase() === "drink") { const date = g(cD), oz = +g(cWt) || 0;
@@ -1131,7 +1138,7 @@ function logsFromCsv(text){
     if (/^(body weight|extra cardio)$/i.test(wk)) { const ww = parseInt(ex.replace(/\D+/g, ""), 10); if (ww >= 1 && ww <= P.weeks.length && g(cWt)) { out[(/^body/i.test(wk) ? "bw|" : "xc|") + ww] = {w: g(cWt)}; n++; } continue; }
     const w = parseInt(wk, 10); if (!(w >= 1 && w <= P.weeks.length)) continue;
     if (ex === "Zone 2 Ride") { const d = g(cD) === "Sat" ? 5 : g(cD) === "Sun" ? 6 : -1, z = Object.values(Z2BY).find(q => q[1] === g(col("target"))), e = {};
-      if (z) e.r = z[0]; if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; if (g(cN)) e.n = g(cN);
+      if (z) e.r = z[0]; if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; if (g(cN)) e.n = g(cN); if (g(cWt)) e.rt = g(cWt); if (g(cR)) e.ftp = g(cR);
       if (d > 0 && Object.keys(e).length) { out[z2Key(w, d)] = e; n++; } continue; }
     const hv = g(cV).toLowerCase() === "hiit", SRC = hv ? H : P;
     let di = days.indexOf(g(cD));
@@ -1218,9 +1225,9 @@ function buildCsv(){
   const SL = Object.fromEntries(MSLOTS);
   Object.keys(logs).filter(k => k.startsWith("meal|") && MBY[(logs[k] || {}).m]).sort().forEach(k => { const [, date, sl] = k.split("|"), m = MBY[logs[k].m];
     rows.push(["Meal", date, m.plan, SL[sl], m.name, "", "", "", "", "", "", "Meal"]); });
-  [5, 6].forEach(d => { const e = logs[z2Key(0, d)]; if (e) rows.push(["Warm-up", d === 5 ? "Sat" : "Sun", "Zone 2", "Zone 2 Ride", e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "", "", "", "", e.d ? "Yes" : "", e.n || "", "", "Zone 2"]); });
+  [5, 6].forEach(d => { const e = logs[z2Key(0, d)]; if (e) rows.push(["Warm-up", d === 5 ? "Sat" : "Sun", "Zone 2", "Zone 2 Ride", e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "", "", e.rt || "", e.ftp || "", e.d ? "Yes" : "", e.n || "", "", "Zone 2"]); });
   P.weeks.slice(0, exportEnd()).forEach((wk, wi) => [5, 6].forEach(d => { const e = logs[z2Key(wi + 1, d)]; if (!e) return;
-    rows.push([wi + 1, d === 5 ? "Sat" : "Sun", "Zone 2", "Zone 2 Ride", e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "", "", "", "", e.d ? "Yes" : "", e.n || "", "", "Zone 2"]); }));
+    rows.push([wi + 1, d === 5 ? "Sat" : "Sun", "Zone 2", "Zone 2 Ride", e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "", "", e.rt || "", e.ftp || "", e.d ? "Yes" : "", e.n || "", "", "Zone 2"]); }));
   [...new Set(Object.keys(logs).filter(k => /^(wlog|h2o|drink)\|/.test(k)).map(k => k.split("|")[1]))].sort().forEach(date => wget(date).forEach(e => {
     if (e.k === "w") rows.push(["Water", date, "", "Water (oz)", "", "", e.oz, "", "", e.t || "", "", ""]);
     else if (DI[e.p]) rows.push(["Drink", date, "", DI[e.p].n, DI[e.p].f[e.f] || "", "", e.oz, qOf(e), "", e.t || "", "", ""]); }));
