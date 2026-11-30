@@ -129,6 +129,10 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
 .wtot{margin-top:10px;font-size:14px;font-weight:700}.wna{margin-top:4px;font-size:14px;font-weight:700}.wna.over{color:#d9472b}
 .wlog{list-style:none;padding:0;margin:12px 0 0;border-top:1px solid var(--line)}.wlog li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .wlog button{flex:none;white-space:nowrap;border:0;background:var(--line);border-radius:8px;min-height:32px;padding:0 10px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
+.skp{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:99px;font:600 12px Inter,sans-serif;padding:4px 10px;margin-left:8px;cursor:pointer;flex:none}
+.skp[aria-pressed="true"]{background:#c98a12;border-color:#c98a12;color:#fff}
+.ex.skipped{opacity:.6}.ex.skipped h3{text-decoration:line-through}
+.skiprest{width:100%;min-height:44px;margin:4px 0 8px;border:1px dashed var(--line);background:transparent;color:var(--ink);border-radius:10px;font:600 14px Inter,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -143,6 +147,9 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
     <details><summary>Swaps: Pec Deck, Reverse Pec Deck, calf raise, Machine High Row and Assisted Dips</summary>
       <p>No pec deck machine? The Pec Deck card has a dropdown for Flat DB Bench Chest Fly. No reverse pec deck? The Reverse Pec Deck card (Shoulders day) has a dropdown for Cable Reverse Fly or Bent-Over DB Fly. No Smith Machine? The Smith Machine Standing Calf Raise card (Legs + Abs day) has a dropdown for Seated Calf Raise or Standing DB One-Leg Calf Raise (one dumbbell, each leg). DB Step-Up works on a box, bench or aerobic step; pick a height that puts your knee at about 90 degrees. Plank, Reverse Crunch and Hanging Knee Raise are body weight only, so they have no weight box. Back day rows: Chest-Supported Row every week. Machine High Row on odd weeks and One-Arm DB Row (3 x 8-12 each arm, double progression) on even weeks, in both the Lift and HIIT versions. The Machine High Row card has a dropdown for Seated Cable Row, Incline Bench Cable Pull or Bent-Over Row; each adds 2.5 lb a week, like the high row. Shoulder limiting your range of motion? Both Assisted Dips cards (Chest day and Arms day) have a dropdown for Seated Tricep Pushdown. Each swap keeps the planned sets and reps.</p>
       <p>Swaps are picked per week and work in the warm-up week too. Each one has its own starting weight on the Start screen and moves up 5 lb when you hit the top of the reps on every set. The original exercise holds its target while it's swapped out.</p>
+    </details>
+    <details><summary>Skipping an exercise</summary>
+      <p>Every exercise has a Skip button next to its name. Done and Skip work like a pair: picking one clears the other. A skipped exercise counts as finished for the day tab, and its next target holds instead of going up (unless you logged a weight). To cut a session short, tap Skip the rest of today's exercises at the bottom: everything not marked done is skipped. Write the reason in Day notes.</p>
     </details>
     <details><summary>Ramp Test and skipped rides</summary>
       <p>The Zone 2 ride list also has Ramp Test (FTP Test). Pick it to log how long the ride lasted and the FTP TrainerRoad gives you. Pick No Workout on a weekend you don't ride, then tap the check to mark the day done.</p>
@@ -722,6 +729,7 @@ function target(w, name){
   else if (p && w > 1) {
     const s = w - p.back, e = logs[`${s}|${name}`] || {}, sd = dayOf(s, name);
     if (SWAPS[name] && (logs[swapKey(s, name)] || {}).a) { out = target(s, name); memo.set(ck, out); return out; }
+    if (e.s && !(+e.w > 0)) { out = target(s, name); memo.set(ck, out); return out; }
     if (sd >= 0 && isHiit(s, sd) && !H.weeks[s - 1][sd].items.some(x => x.name === name && isOpener(x))) {
       out = target(s, name); memo.set(ck, out); return out;
     }
@@ -750,19 +758,25 @@ function renderNav(){
     + (ui.blk < NW / BL ? `<button class="chip" data-blk="${ui.blk + 1}">Block ${ui.blk + 1} &rsaquo;</button>` : "");
   $("tabs").hidden = ui.week <= 0 && ui.week !== -2;
   if (ui.week === -2) $("tabs").innerHTML = WU.map((d, i) => {
-    const done = d.items.filter(x => (logs[wuKey(i, swapIt(0, x).name)] || {}).d).length, full = d.off ? !!(logs[offKey(0, i)] || {}).d : done === d.items.length;
+    const done = d.items.filter(x => { const e = logs[wuKey(i, swapIt(0, x).name)] || {}; return e.d || e.s; }).length, full = d.off ? !!(logs[offKey(0, i)] || {}).d : done === d.items.length;
     return `<button class="tab${full ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${SHORT[d.day]}</b><small>${full ? "Done" : d.short}</small></button>`;
   }).join("") + [5, 6].map(i => { const z = (logs[z2Key(0, i)] || {}).d;
     return `<button class="tab${z ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${i === 5 ? "Sat" : "Sun"}</b><small>${z ? z2Tab(logs[z2Key(0, i)]) : "Z2 Ride"}</small></button>`; }).join("");
   else if (ui.week <= 0) { $("tabs").innerHTML = ""; } else $("tabs").innerHTML = P.weeks[ui.week - 1].map((d, i) => {
     const hm = isHiit(ui.week, i), lifts = dayItems(ui.week, i).filter(x => x.kind !== "interval");
-    const done = lifts.filter(x => (logs[itemKey(ui.week, i, x, hm)] || {}).d).length;
+    const done = lifts.filter(x => { const e = logs[itemKey(ui.week, i, x, hm)] || {}; return e.d || e.s; }).length;
     const full = d.off ? !!(logs[offKey(ui.week, i)] || {}).d : done === lifts.length;
     return `<button class="tab${full ? " full" : ""}${hm ? " hm" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${SHORT[d.day]}</b><small>${full ? "Done" : SHORTW[d.workout]}</small></button>`;
   }).join("") + weekendTabs(ui.week);
   const c = $("weeks").querySelector('[aria-pressed="true"]'); if (c) c.scrollIntoView({inline: "center", block: "nearest"});
 }
-function renderDay(){ renderDay0(); if (ui.week >= 1 || ui.week === -2) $("day").insertAdjacentHTML("beforeend", dayNote()); }
+function renderDay(){ renderDay0(); if (ui.week >= 1 || ui.week === -2) { addSkips(); $("day").insertAdjacentHTML("beforeend", (skipCards().length ? `<button class="skiprest" data-skiprest="1">Skip the rest of today's exercises</button>` : "") + dayNote()); } }
+const skipCards = () => [...document.querySelectorAll('#day article.ex[data-k]')].filter(a => a.querySelector('button.chk[data-f="d"]') && !/\|Z2$|^off\|/.test(a.dataset.k));
+function addSkips(){
+  skipCards().forEach(a => { const e = logs[a.dataset.k] || {}, sk = !!e.s && !e.d, b = `<button class="skp" data-f="s" aria-pressed="${sk}" aria-label="Skip this exercise">Skip</button>`;
+    const r1 = a.querySelector(".r1"); if (r1) r1.insertAdjacentHTML("beforeend", b); else a.querySelector('button.chk[data-f="d"]').insertAdjacentHTML("beforebegin", b);
+    a.classList.toggle("skipped", sk); });
+}
 function dayNote(){
   const k = `dnote|${ui.week === -2 ? 0 : ui.week}|${ui.day}`, v = (logs[k] || {}).n || "";
   return `<h3 class="grp">Day notes</h3><article class="ex" data-k="${k}"><textarea data-f="n" rows="4" placeholder="How the day went: energy, sleep, soreness, PRs, anything to remember" aria-label="Day notes" style="width:100%;box-sizing:border-box;min-height:110px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px/1.4 Inter,sans-serif;padding:10px">${esc(v)}</textarea></article>`;
@@ -826,7 +840,7 @@ function cardBody(w, di, it){
     if (lt) hint += ` · Last: <b>${lt.w ? fmt(+lt.w) + " lb" : "-"}${lt.r ? " x " + lt.r : ""}</b>`;
   } else hint = isSmith(it.name) ? SMITH_HINT : "No target weight for this one. Log reps or notes.";
   return `<article class="ex${dn}" data-k="${kk}"><div class="r1"><h3>${esc(it.name)}</h3><span>${esc(it.target)}</span></div>
-  <div class="r2"><label class="big"><small>Target${ovr ? ' · <button class="lnk" data-f="tr">Reset</button>' : ""}</small><input class="tin${ovr ? " ovr" : ""}" data-f="t" inputmode="decimal" value="${t ? fmt(t) : ""}" placeholder="${p ? "Set" : "-"}" aria-label="Target weight"></label>
+  <div class="r2">${isPU(it.name) ? `<label class="big"><small>Target</small><div class="tin" style="height:48px;display:flex;align-items:center;justify-content:center;font:600 15px Inter,sans-serif">Body Weight</div></label>` : ""}<label class="big"${isPU(it.name) ? ' style="display:none"' : ""}><small>Target${ovr ? ' · <button class="lnk" data-f="tr">Reset</button>' : ""}</small><input class="tin${ovr ? " ovr" : ""}" data-f="t" inputmode="decimal" value="${t ? fmt(t) : ""}" placeholder="${p ? "Set" : "-"}" aria-label="Target weight"></label>
   ${isBW(it.name) ? bwBox : isPU(it.name) ? puLevel(e) : `<label><small>${isAssist(it.name) ? "Assist" : "Weight"}</small><input data-f="w" inputmode="decimal" placeholder="${t ? fmt(t) : "lb"}" value="${esc(e.w)}"></label>`}
   <label><small>Reps</small><input data-f="r" inputmode="numeric" placeholder="${top || ""}" value="${esc(e.r)}"></label>
   <button class="chk" data-f="d" aria-label="Mark done">✓</button></div>
@@ -845,7 +859,7 @@ function hcard(w, di, it0){
   let hint = !p ? (isSmith(it.name) ? SMITH_HINT : "No target weight for this one. Log reps or notes.") : ovr ? "Your target. Tap Reset for automatic" : m && isAssist(it.name) ? (bwAt(w) > m ? `Assist set so you lift about ${pct()}% of your Lift Log working load (Lift assist ${fmt(m)} lb, body weight ${fmt(bwAt(w))} lb)` : `Same assist as your Lift Log target. Log your body weight on the Body tab to scale it to ${pct()}%`) : ovr ? "Your target. Tap Reset for automatic" : m ? `${pct()}% of your Lift Log target (${fmt(m)} lb)` : "Set a Lift Log starting weight on the Start screen to get a target";
   if (it.note) hint += ` · ${esc(it.note)}`;
   return `<article class="ex${dn}" data-k="${kk}"><div class="r1"><h3>${esc(it.name)}</h3><span>${esc(it.target)}</span></div>${swsel}
-  <div class="r2"><label class="big"><small>Target${ovr ? ' · <button class="lnk" data-f="tr">Reset</button>' : ""}</small><input class="tin${ovr ? " ovr" : ""}" data-f="t" inputmode="decimal" value="${t ? fmt(t) : ""}" placeholder="${p ? "-" : "-"}" aria-label="Target weight"></label>
+  <div class="r2">${isPU(it.name) ? `<label class="big"><small>Target</small><div class="tin" style="height:48px;display:flex;align-items:center;justify-content:center;font:600 15px Inter,sans-serif">Body Weight</div></label>` : ""}<label class="big"${isPU(it.name) ? ' style="display:none"' : ""}><small>Target${ovr ? ' · <button class="lnk" data-f="tr">Reset</button>' : ""}</small><input class="tin${ovr ? " ovr" : ""}" data-f="t" inputmode="decimal" value="${t ? fmt(t) : ""}" placeholder="${p ? "-" : "-"}" aria-label="Target weight"></label>
   ${isBW(it.name) ? bwBox : isPU(it.name) ? puLevel(e) : `<label><small>${isAssist(it.name) ? "Assist" : "Weight"}</small><input data-f="w" inputmode="decimal" placeholder="${t ? fmt(t) : "lb"}" value="${esc(e.w)}"></label>`}
   <label><small>Reps</small><input data-f="r" inputmode="numeric" placeholder="${top || ""}" value="${esc(e.r)}"></label>
   <button class="chk" data-f="d" aria-label="Mark done">✓</button></div>
@@ -870,7 +884,7 @@ function renderStart(){
       <input data-f="w" inputmode="decimal" placeholder="lb" value="${esc(e.w)}" aria-label="${esc(n)} starting weight"></article>`;
     }).join("");
   }
-  h += `<h3 class="grp">Other swaps</h3><div class="note">Starting weights for the Pec Deck, Reverse Pec Deck, calf raise, Machine High Row and Assisted Dips swaps. The chest fly is the weight of one dumbbell.</div>` + [["Flat DB Bench Chest Fly", "3 x 15-20"], ["Cable Reverse Fly", "4 x 12-20"], ["Bent-Over DB Fly", "4 x 12-20 (one dumbbell each hand)"], ["Seated Calf Raise", "4 x 12-20"], ["Standing DB One-Leg Calf Raise", "4 x 12-20 each leg (one dumbbell)"], ["Incline Bench Cable Pull", "3 x 10-15"], ["Bent-Over Row", "3 x 10-15"], ["Seated Tricep Pushdown", "3 x 8-12 (Chest day)"], ["C2. Seated Tricep Pushdown", "3 x 8-12 (Arms day)"]].map(([n, reps]) => `<article class="ex srow" data-k="start|${n}"><div><h3>${n}</h3><small>${reps}</small></div><input data-f="w" inputmode="decimal" placeholder="lb" value="${esc((logs[`start|${n}`] || {}).w)}" aria-label="${n} starting weight"></article>`).join("") + `<h3 class="grp">Hack Squat swaps</h3><div class="note">Starting weights for the swaps you can pick on leg day when the gym has no hack squat machine. Goblet Squat is the weight of one dumbbell.</div>` + SWAPS["Hack Squat"].map(([n, reps]) => `<article class="ex srow" data-k="start|${n}"><div><h3>${n}</h3><small>${reps}</small></div><input data-f="w" inputmode="decimal" placeholder="lb" value="${esc((logs[`start|${n}`] || {}).w)}" aria-label="${n} starting weight"></article>`).join("");
+  h += `<h3 class="grp">Other swaps</h3><div class="note">Starting weights for every alternative in a dropdown (Hack Squat swaps are listed next). Dumbbell lifts are the weight of one dumbbell.</div>` + Object.entries(SWAPS).filter(([b]) => b !== "Hack Squat" && !isPU(b)).flatMap(([b, l]) => l.filter(a => !(a[0] in firstWk)).map(a => [a[0], `${a[1]}, swap for ${b.replace(/^[A-Z]\d\. /, "")}`])).map(([n, reps]) => `<article class="ex srow" data-k="start|${n}"><div><h3>${n}</h3><small>${reps}</small></div><input data-f="w" inputmode="decimal" placeholder="lb" value="${esc((logs[`start|${n}`] || {}).w)}" aria-label="${n} starting weight"></article>`).join("") + `<h3 class="grp">Hack Squat swaps</h3><div class="note">Starting weights for the swaps you can pick on leg day when the gym has no hack squat machine. Goblet Squat is the weight of one dumbbell.</div>` + SWAPS["Hack Squat"].map(([n, reps]) => `<article class="ex srow" data-k="start|${n}"><div><h3>${n}</h3><small>${reps}</small></div><input data-f="w" inputmode="decimal" placeholder="lb" value="${esc((logs[`start|${n}`] || {}).w)}" aria-label="${n} starting weight"></article>`).join("");
   h += `<h3 class="grp">Water and Electrolytes</h3>
   <article class="ex srow" data-k="cfg|h2ogoal"><div><h3>Daily water goal</h3><small>Ounces (plan default 128)</small></div><input data-f="w" inputmode="numeric" placeholder="128" value="${esc((logs["cfg|h2ogoal"] || {}).w)}" aria-label="Daily water goal"></article>
   <article class="ex srow" data-k="cfg|nalimit"><div><h3>Daily sodium limit</h3><small>Milligrams (default 1,500)</small></div><input data-f="w" inputmode="numeric" placeholder="1500" value="${esc((logs["cfg|nalimit"] || {}).w)}" aria-label="Daily sodium limit"></article>`;
@@ -941,9 +955,14 @@ document.addEventListener("click", ev => {
   }
   if (b.dataset.f === "tr") { ev.preventDefault(); const k = b.closest(".ex").dataset.k; if (logs[k]) delete logs[k].t; queueSave(); renderDay(); return; }
   if (b.dataset.f === "d") {
-    const k = b.closest(".ex").dataset.k, e = logs[k] = logs[k] || {}; e.d = !e.d;
-    b.closest(".ex").classList.toggle("done", e.d); queueSave(); renderNav(); return;
+    const a = b.closest(".ex"), k = a.dataset.k, e = logs[k] = logs[k] || {}; e.d = !e.d; if (e.d) delete e.s;
+    a.classList.toggle("done", e.d); a.classList.remove("skipped"); const sb = a.querySelector(".skp"); if (sb) sb.setAttribute("aria-pressed", "false"); memo.clear(); queueSave(); renderNav(); return;
   }
+  if (b.dataset.f === "s") {
+    const a = b.closest(".ex"), k = a.dataset.k, e = logs[k] = logs[k] || {}; e.s = !e.s; if (e.s) e.d = false; else delete e.s;
+    a.classList.toggle("skipped", !!e.s); a.classList.toggle("done", !!e.d); b.setAttribute("aria-pressed", String(!!e.s)); memo.clear(); queueSave(); renderNav(); return;
+  }
+  if (b.dataset.skiprest) { skipCards().forEach(a => { const e = logs[a.dataset.k] = logs[a.dataset.k] || {}; if (!e.d) e.s = true; }); memo.clear(); queueSave(); renderNav(); renderDay(); return; }
   if (b.id === "tgo") {
     if (tm.run) { tm.acc += (Date.now() - tm.start) / 1000; tm.run = false; clearInterval(tm.id); b.textContent = "Resume"; releaseLock(); }
     else { if (tm.acc >= 1200) tm.acc = 0; tm.run = true; tm.start = Date.now(); tm.id = setInterval(tick, 250); b.textContent = "Pause"; getLock(); tick(); }
@@ -1036,11 +1055,11 @@ function buildXlsx(){
   const wr = [{cells: ["Exercise", "Sets x Reps", "Weight", "Reps", "Done", "Notes"], s: 2}];
   WU.forEach((d, di) => {
     wr.push({cells: [`${d.day[0] + d.day.slice(1).toLowerCase()}, ${dstr(weekDate(0, di))}: ${d.label}`, "", "", "", "", ""], s: 3});
-    d.items.map(x => ({...swapIt(0, x), target: x.target})).forEach(it => { const e = logs[wuKey(di, it.name)] || {}; wr.push({cells: [it.name, it.target, num(e.w), num(e.r), e.d ? "Yes" : "", e.n || ""]}); });
+    d.items.map(x => ({...swapIt(0, x), target: x.target})).forEach(it => { const e = logs[wuKey(di, it.name)] || {}; wr.push({cells: [it.name, it.target, num(e.w), num(e.r), e.d ? "Yes" : e.s ? "Skipped" : "", e.n || ""]}); });
     wr.push({cells: ["", "", "", "", "", ""]});
   });
   [5, 6].forEach(d => { const e = logs[z2Key(0, d)]; if (!e) return; const z = e.r && Z2BY[e.r];
-    wr.push({cells: [`${d === 5 ? "Saturday" : "Sunday"}, ${dstr(weekDate(0, d))}: Zone 2 ride`, "", "", "", "", ""], s: 3}, {cells: [z ? z[1] : "Zone 2 ride", z ? z[2] : "", e.rt ? `Time ${e.rt}` : "", e.ftp ? `FTP ${e.ftp} W` : "", e.d ? "Yes" : "", e.n || ""]}, {cells: ["", "", "", "", "", ""]}); });
+    wr.push({cells: [`${d === 5 ? "Saturday" : "Sunday"}, ${dstr(weekDate(0, d))}: Zone 2 ride`, "", "", "", "", ""], s: 3}, {cells: [z ? z[1] : "Zone 2 ride", z ? z[2] : "", e.rt ? `Time ${e.rt}` : "", e.ftp ? `FTP ${e.ftp} W` : "", e.d ? "Yes" : e.s ? "Skipped" : "", e.n || ""]}, {cells: ["", "", "", "", "", ""]}); });
   sheets.push(["Warm-up Week", sheetXml(wr, [34, 22, 10, 8, 7, 34])]);
   const mr = [{cells: ["Date", "Type", "What you drank", "List", "Calories", "Protein (g)", "Carbs (g)", "Fat (g)", "Fiber (g)"], s: 2}];
   const mdates = [...new Set([...Object.keys(logs).filter(k => /^(wlog|h2o|drink)\|/.test(k)).map(k => "x|" + k.split("|")[1]), ...Object.keys(logs).filter(k => k.startsWith("meal|") && MBY[(logs[k] || {}).m]), ...Object.keys(logs).filter(k => k.startsWith("snack|") && snList(k.split("|")[1]).length)].map(k => k.split("|")[1]))].sort();
@@ -1070,13 +1089,13 @@ function buildXlsx(){
         let t = null;
         if (it.kind === "lift" && prog[it.name]) t = hm && !isOpener(it) ? hiitTarget(w, it.name) : target(w, it.name);
         const iv = it.kind === "hiit" ? hiitVariant(w, di, it) : it;
-        rows.push({cells: [iv.name, it.kind === "extra" ? "Extra cardio" : hm ? `HIIT: ${it.block}` : "Lift", iv.level ? iv.level + " level" : (it.target || it.pres || ""), t ? +fmt(t) : "", num(e.w), num(e.r), e.d ? "Yes" : "", e.n || ""]});
+        rows.push({cells: [iv.name, it.kind === "extra" ? "Extra cardio" : hm ? `HIIT: ${it.block}` : "Lift", iv.level ? iv.level + " level" : (it.target || it.pres || ""), t ? +fmt(t) : "", num(e.w), num(e.r), e.d ? "Yes" : e.s ? "Skipped" : "", e.n || ""]});
       });
       rows.push({cells: ["", "", "", "", "", "", "", ""]});
     });
     [5, 6].forEach(d => { const e = logs[z2Key(w, d)]; if (!e) return;
       rows.push({cells: [`${d === 5 ? "Saturday" : "Sunday"}, ${dstr(weekDate(w, d))}: Zone 2 ride`, "", "", "", "", "", "", ""], s: 3},
-        {cells: [e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "Zone 2 ride", "Zone 2", e.r && Z2BY[e.r] ? Z2BY[e.r][2] : "", e.rt ? `Time ${e.rt}` : "", e.ftp ? `FTP ${e.ftp} W` : "", "", e.d ? "Yes" : "", e.n || ""]}, {cells: ["", "", "", "", "", "", "", ""]}); });
+        {cells: [e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "Zone 2 ride", "Zone 2", e.r && Z2BY[e.r] ? Z2BY[e.r][2] : "", e.rt ? `Time ${e.rt}` : "", e.ftp ? `FTP ${e.ftp} W` : "", "", e.d ? "Yes" : e.s ? "Skipped" : "", e.n || ""]}, {cells: ["", "", "", "", "", "", "", ""]}); });
     sheets.push([`Week ${w}`, sheetXml(rows, [34, 20, 22, 11, 10, 8, 7, 34])]);
   });
   const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`;
@@ -1124,9 +1143,9 @@ function logsFromCsv(text){
     if (wk.toLowerCase() === "meal") { const sl = MSLOTS.find(x => x[1] === ex), nm = g(col("target")), m = [...PREW, ...MEALS].find(x => x.name === nm && (!g(cD + 1) || x.plan === g(cD + 1))) || [...PREW, ...MEALS].find(x => x.name === nm);
       if (sl && m && /^\d{4}-\d\d-\d\d$/.test(g(cD))) { out[mealKey(g(cD), sl[0])] = {m: m.id}; n++; } continue; }
     if (wk.toLowerCase() === "warm-up" && ex === "Zone 2 Ride") { const d = g(cD) === "Sat" ? 5 : g(cD) === "Sun" ? 6 : -1, z = Object.values(Z2BY).find(q => q[1] === g(col("target"))), e = {};
-      if (z) e.r = z[0]; if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; if (g(cN)) e.n = g(cN); if (g(cWt)) e.rt = g(cWt); if (g(cR)) e.ftp = g(cR);
+      if (z) e.r = z[0]; if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; else if (g(cDn).toLowerCase() === "skipped") e.s = true; if (g(cN)) e.n = g(cN); if (g(cWt)) e.rt = g(cWt); if (g(cR)) e.ftp = g(cR);
       if (d > 0 && Object.keys(e).length) { out[z2Key(0, d)] = e; n++; } continue; }
-    if (wk.toLowerCase() === "warm-up") { const di = Object.values(SHORT).indexOf(g(cD)); if (di >= 0 && WU[di].items.some(x => x.name === ex || (SWAPS[x.name] || []).some(a => a[0] === ex))) { const e = {}; if (g(cWt)) e.w = g(cWt); if (g(cR)) e.r = g(cR); if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; if (g(cN)) e.n = g(cN); if (Object.keys(e).length) { out[wuKey(di, ex)] = e; n++; } } continue; }
+    if (wk.toLowerCase() === "warm-up") { const di = Object.values(SHORT).indexOf(g(cD)); if (di >= 0 && WU[di].items.some(x => x.name === ex || (SWAPS[x.name] || []).some(a => a[0] === ex))) { const e = {}; if (g(cWt)) e.w = g(cWt); if (g(cR)) e.r = g(cR); if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; else if (g(cDn).toLowerCase() === "skipped") e.s = true; if (g(cN)) e.n = g(cN); if (Object.keys(e).length) { out[wuKey(di, ex)] = e; n++; } } continue; }
     if (wk.toLowerCase() === "water" || wk.toLowerCase() === "drink") { const date = g(cD), oz = +g(cWt) || 0;
       if (/^\d{4}-\d\d-\d\d$/.test(date)) { const k = `wlog|${date}`, a = (out[k] || {a: []}).a, t = +g(cN) || 0;
         if (wk.toLowerCase() === "water") { if (oz > 0) { a.push({k: "w", oz, t}); out[k] = {a}; n++; } }
@@ -1140,7 +1159,7 @@ function logsFromCsv(text){
     if (/^(body weight|extra cardio)$/i.test(wk)) { const ww = parseInt(ex.replace(/\D+/g, ""), 10); if (ww >= 1 && ww <= P.weeks.length && g(cWt)) { out[(/^body/i.test(wk) ? "bw|" : "xc|") + ww] = {w: g(cWt)}; n++; } continue; }
     const w = parseInt(wk, 10); if (!(w >= 1 && w <= P.weeks.length)) continue;
     if (ex === "Zone 2 Ride") { const d = g(cD) === "Sat" ? 5 : g(cD) === "Sun" ? 6 : -1, z = Object.values(Z2BY).find(q => q[1] === g(col("target"))), e = {};
-      if (z) e.r = z[0]; if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; if (g(cN)) e.n = g(cN); if (g(cWt)) e.rt = g(cWt); if (g(cR)) e.ftp = g(cR);
+      if (z) e.r = z[0]; if (["yes", "true", "x", "1", "done"].includes(g(cDn).toLowerCase())) e.d = true; else if (g(cDn).toLowerCase() === "skipped") e.s = true; if (g(cN)) e.n = g(cN); if (g(cWt)) e.rt = g(cWt); if (g(cR)) e.ftp = g(cR);
       if (d > 0 && Object.keys(e).length) { out[z2Key(w, d)] = e; n++; } continue; }
     const hv = g(cV).toLowerCase() === "hiit", SRC = hv ? H : P;
     let di = days.indexOf(g(cD));
@@ -1150,7 +1169,7 @@ function logsFromCsv(text){
     if (!it) SRC.weeks[w - 1].forEach((d, i) => { if (!it) { const f = d.items.find(x => x.name === ex); if (f) { it = f; di = i; } } });
     if (!it) continue;
     const e = {}, wt = g(cWt), rp = g(cR), dn = g(cDn).toLowerCase(), nt = g(cN), ov = g(cO);
-    if (wt) e.w = wt; if (rp) e.r = rp; if (["yes", "true", "x", "1", "done"].includes(dn)) e.d = true; if (nt) e.n = nt; if (+ov > 0) e.t = ov;
+    if (wt) e.w = wt; if (rp) e.r = rp; if (["yes", "true", "x", "1", "done"].includes(dn)) e.d = true; else if (dn === "skipped") e.s = true; if (nt) e.n = nt; if (+ov > 0) e.t = ov;
     if (Object.keys(e).length) { out[itemKey(w, di, it, hv)] = e; n++; }
   }
   return {logs: out, n};
@@ -1213,23 +1232,23 @@ function buildCsv(){
     if (isHiit(w, di)) rows.push([w, SHORT[d.day], NICE(d.workout), "Workout version", "HIIT", "", "", "", "", "", "", "HIIT"]);
     d.items.map(x => swapIt(w, x)).forEach(it => {
       const e = logs[itemKey(w, di, it, false)] || {}, t = it.kind === "lift" ? target(w, it.name) : null;
-      rows.push([w, SHORT[d.day], NICE(d.workout), it.name, it.target, t ? fmt(t) : "", e.w || "", e.r || "", e.d ? "Yes" : "", e.n || "", e.t || "", "Lift"]);
+      rows.push([w, SHORT[d.day], NICE(d.workout), it.name, it.target, t ? fmt(t) : "", e.w || "", e.r || "", e.d ? "Yes" : e.s ? "Skipped" : "", e.n || "", e.t || "", "Lift"]);
     });
     const xi = extraItem(w, di);
-    if (xi) { const e = logs[`${w}|${di}|EXTRA`] || {}; rows.push([w, SHORT[d.day], NICE(d.workout), XNAME, xi.target, "", "", "", e.d ? "Yes" : "", e.n || "", "", "Extra"]); }
+    if (xi) { const e = logs[`${w}|${di}|EXTRA`] || {}; rows.push([w, SHORT[d.day], NICE(d.workout), XNAME, xi.target, "", "", "", e.d ? "Yes" : e.s ? "Skipped" : "", e.n || "", "", "Extra"]); }
     H.weeks[wi][di].items.map(x => swapIt(w, x)).forEach(it => {
       const k = itemKey(w, di, it, true); if (!k.includes("|h|")) return;
       const e = logs[k] || {}, t = it.kind === "lift" && prog[it.name] ? hiitTarget(w, it.name) : null;
-      rows.push([w, SHORT[d.day], NICE(d.workout), it.name, it.target || it.pres, t ? fmt(t) : "", e.w || "", e.r || "", e.d ? "Yes" : "", e.n || "", e.t || "", "HIIT"]);
+      rows.push([w, SHORT[d.day], NICE(d.workout), it.name, it.target || it.pres, t ? fmt(t) : "", e.w || "", e.r || "", e.d ? "Yes" : e.s ? "Skipped" : "", e.n || "", e.t || "", "HIIT"]);
     });
   }));
   Object.keys(logs).filter(k => k.startsWith("start|") && logs[k].w).forEach(k => rows.push(["Start", "", "", k.slice(6), "Starting weight", "", logs[k].w, "", "", "", "", "Lift"]));
   const SL = Object.fromEntries(MSLOTS);
   Object.keys(logs).filter(k => k.startsWith("meal|") && MBY[(logs[k] || {}).m]).sort().forEach(k => { const [, date, sl] = k.split("|"), m = MBY[logs[k].m];
     rows.push(["Meal", date, m.plan, SL[sl], m.name, "", "", "", "", "", "", "Meal"]); });
-  [5, 6].forEach(d => { const e = logs[z2Key(0, d)]; if (e) rows.push(["Warm-up", d === 5 ? "Sat" : "Sun", "Zone 2", "Zone 2 Ride", e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "", "", e.rt || "", e.ftp || "", e.d ? "Yes" : "", e.n || "", "", "Zone 2"]); });
+  [5, 6].forEach(d => { const e = logs[z2Key(0, d)]; if (e) rows.push(["Warm-up", d === 5 ? "Sat" : "Sun", "Zone 2", "Zone 2 Ride", e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "", "", e.rt || "", e.ftp || "", e.d ? "Yes" : e.s ? "Skipped" : "", e.n || "", "", "Zone 2"]); });
   P.weeks.slice(0, exportEnd()).forEach((wk, wi) => [5, 6].forEach(d => { const e = logs[z2Key(wi + 1, d)]; if (!e) return;
-    rows.push([wi + 1, d === 5 ? "Sat" : "Sun", "Zone 2", "Zone 2 Ride", e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "", "", e.rt || "", e.ftp || "", e.d ? "Yes" : "", e.n || "", "", "Zone 2"]); }));
+    rows.push([wi + 1, d === 5 ? "Sat" : "Sun", "Zone 2", "Zone 2 Ride", e.r && Z2BY[e.r] ? Z2BY[e.r][1] : "", "", e.rt || "", e.ftp || "", e.d ? "Yes" : e.s ? "Skipped" : "", e.n || "", "", "Zone 2"]); }));
   [...new Set(Object.keys(logs).filter(k => /^(wlog|h2o|drink)\|/.test(k)).map(k => k.split("|")[1]))].sort().forEach(date => wget(date).forEach(e => {
     if (e.k === "w") rows.push(["Water", date, "", "Water (oz)", "", "", e.oz, "", "", e.t || "", "", ""]);
     else if (DI[e.p]) rows.push(["Drink", date, "", DI[e.p].n, DI[e.p].f[e.f] || "", "", e.oz, qOf(e), "", e.t || "", "", ""]); }));
@@ -1238,7 +1257,7 @@ function buildCsv(){
   Object.keys(logs).filter(k => k.startsWith("dnote|") && (logs[k] || {}).n).sort().forEach(k => rows.push(["Day note", k.slice(6), "", "Day notes", "", "", "", "", "", logs[k].n, "", ""]));
   Object.keys(logs).filter(k => k.startsWith("snack|")).sort().forEach(k => { const date = k.split("|")[1];
     snList(date).forEach(id => rows.push(["Snack", date, "Smart Snacks", "Snack", SBY[id].name, "", "", "", "", "", "", "Snack"])); });
-  WU.forEach((d, di) => d.items.map(x => ({...swapIt(0, x), target: x.target})).forEach(it => { const e = logs[wuKey(di, it.name)]; if (e && Object.keys(e).length) rows.push(["Warm-up", SHORT[d.day], d.label, it.name, it.target, "", e.w || "", e.r || "", e.d ? "Yes" : "", e.n || "", "", "Warm-up"]); }));
+  WU.forEach((d, di) => d.items.map(x => ({...swapIt(0, x), target: x.target})).forEach(it => { const e = logs[wuKey(di, it.name)]; if (e && Object.keys(e).length) rows.push(["Warm-up", SHORT[d.day], d.label, it.name, it.target, "", e.w || "", e.r || "", e.d ? "Yes" : e.s ? "Skipped" : "", e.n || "", "", "Warm-up"]); }));
   for (let w = 12; w <= NW; w += 12) BM.forEach(ev => { const v = (logs[`bm|${w}|${ev[0]}`] || {}).w; if (v) rows.push(["Benchmark", "", "", `Week ${w}`, ev[1], "", v, "", "", "", "", ""]); });
   for (let w = 1, E = exportEnd(); w <= E; w++) {
     if ((logs[`bw|${w}`] || {}).w) rows.push(["Body weight", "", "", `Week ${w}`, "", "", logs[`bw|${w}`].w, "", "", "", "", ""]);
