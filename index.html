@@ -246,8 +246,8 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gsurl">Web app URL</label>
       <input id="gsurl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px;text-align:left">
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskey">Sync key</label>
-      <input id="gskey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Same as SYNC_KEY in the script" style="width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px;text-align:left">
-      <div class="btns"><button class="btn pri" id="gssave">Save and sync</button><button class="btn" id="gsnow">Sync now</button></div>
+      <div class="btns" style="margin-bottom:0"><input id="gskey" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="Same as SYNC_KEY in the script" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px;text-align:left"><button class="btn" id="gsshow" type="button" aria-pressed="false" style="flex:0 0 84px">Show</button></div>
+      <div class="btns" style="margin-top:8px"><button class="btn pri" id="gssave">Save and sync</button><button class="btn" id="gsnow">Sync now</button></div>
       <div class="btns"><button class="btn" id="gsoff">Turn off sync on this phone</button></div>
       <p id="gsmsg" role="status"></p>
       <h3 style="margin:16px 0 4px;font-size:16px">Google Drive backups</h3>
@@ -1263,6 +1263,7 @@ function gsBk(info){
   if (k && document.activeElement !== k) k.value = b.keep || 62;
 }
 function gsBkMsg(t, warn){ const m = document.getElementById("gsbkmsg"); if (m) { m.textContent = t; m.style.color = warn ? "#d9472b" : ""; } }
+function gsHideKey(){ const k = document.getElementById("gskey"), s = document.getElementById("gsshow"); if (k) k.type = "password"; if (s) { s.textContent = "Show"; s.setAttribute("aria-pressed", "false"); } }
 function gsRedraw(){ const a = document.activeElement; if (gsRender && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) { gsRender = false; renderNav(); renderDay(); } }
 document.addEventListener("focusout", () => setTimeout(gsRedraw, 300));
 window.addEventListener("online", () => gsSync());
@@ -1276,8 +1277,9 @@ document.addEventListener("click", async ev => {
     if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) { gsMsg("That doesn't look like the Web app URL. It starts with https://script.google.com/ and ends in /exec.", true); return; }
     if (k.length < 12) { gsMsg("The sync key needs at least 12 characters, the same as SYNC_KEY in the script.", true); return; }
     if (u !== gs.url || k !== gs.key) { gs.fresh = true; gs.ver = 0; }
-    gs.url = u; gs.key = k; gsSave(); gsSync(); }
+    gs.url = u; gs.key = k; gsSave(); gsHideKey(); gsSync(); }
   if (b.id === "gsnow") gsSync();
+  if (b.id === "gsshow") { const k = document.getElementById("gskey"), show = k.type === "password"; k.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show"; b.setAttribute("aria-pressed", String(show)); }
   if (b.id === "gsbk" || b.id === "gskeepsave") {
     if (!gs.url || !gs.key) { gsBkMsg("Set up sync first.", true); return; }
     if (!navigator.onLine) { gsBkMsg("You're offline. Try again when you're back online.", true); return; }
