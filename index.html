@@ -246,8 +246,8 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gsurl">Web app URL</label>
       <input id="gsurl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px;text-align:left">
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskey">Sync key</label>
-      <div class="btns" style="margin-bottom:0"><input id="gskey" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="Same as SYNC_KEY in the script" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px;text-align:left"><button class="btn" id="gsshow" type="button" aria-pressed="false" style="flex:0 0 84px">Show</button></div>
-      <div class="btns" style="margin-top:8px"><button class="btn pri" id="gssave">Save and sync</button><button class="btn" id="gsnow">Sync now</button></div>
+      <input id="gskey" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="Same as SYNC_KEY in the script" style="width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px;text-align:left">
+      <div class="btns"><button class="btn pri" id="gssave">Save and sync</button><button class="btn" id="gsnow">Sync now</button></div>
       <div class="btns"><button class="btn" id="gsoff">Turn off sync on this phone</button></div>
       <p id="gsmsg" role="status"></p>
       <h3 style="margin:16px 0 4px;font-size:16px">Google Drive backups</h3>
@@ -1245,6 +1245,7 @@ async function gsSync(){
     }
     gs.ver = r.version; gs.fresh = false; gsSave();
     if (changed) { try { localStorage.setItem("workoutlog", JSON.stringify({logs, ui})); } catch (e) {} memo.clear(); gsRender = true; gsRedraw(); }
+    gsKeyBox(true);
     gsMsg(`Synced with your Google Sheet at ${new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}.`);
   } catch (e) { gsMsg(`Sync didn't finish: ${e && e.name === "AbortError" ? "no answer from Google" : (e && e.message) || "network error"}. Your changes are safe on this phone; it will try again.`, true); }
   finally { gsBusy = false; if (gsAgain) { gsAgain = false; setTimeout(gsSync, 1500); } }
@@ -1263,7 +1264,7 @@ function gsBk(info){
   if (k && document.activeElement !== k) k.value = b.keep || 62;
 }
 function gsBkMsg(t, warn){ const m = document.getElementById("gsbkmsg"); if (m) { m.textContent = t; m.style.color = warn ? "#d9472b" : ""; } }
-function gsHideKey(){ const k = document.getElementById("gskey"), s = document.getElementById("gsshow"); if (k) k.type = "password"; if (s) { s.textContent = "Show"; s.setAttribute("aria-pressed", "false"); } }
+function gsKeyBox(clear){ const k = document.getElementById("gskey"); if (!k) return; if (clear) k.value = ""; k.placeholder = gs.key ? "Key saved. Enter a new key to change it." : "Same as SYNC_KEY in the script"; }
 function gsRedraw(){ const a = document.activeElement; if (gsRender && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) { gsRender = false; renderNav(); renderDay(); } }
 document.addEventListener("focusout", () => setTimeout(gsRedraw, 300));
 window.addEventListener("online", () => gsSync());
@@ -1275,11 +1276,12 @@ document.addEventListener("click", async ev => {
     try { await navigator.clipboard.writeText(t); gsMsg("Script copied. Paste it into Apps Script."); } catch (e) { const ta = document.getElementById("gsscripttxt"); ta.hidden = false; ta.value = t; ta.select(); gsMsg("Copy didn't work here. The script is in the box below: select all and copy."); } }
   if (b.id === "gssave") { const u = document.getElementById("gsurl").value.trim(), k = document.getElementById("gskey").value.trim();
     if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) { gsMsg("That doesn't look like the Web app URL. It starts with https://script.google.com/ and ends in /exec.", true); return; }
+    if (!k && gs.key && u === gs.url) { gsSync(); return; }
+    if (!k && gs.key) { gsMsg("Enter your sync key again to use a different Web app URL.", true); return; }
     if (k.length < 12) { gsMsg("The sync key needs at least 12 characters, the same as SYNC_KEY in the script.", true); return; }
     if (u !== gs.url || k !== gs.key) { gs.fresh = true; gs.ver = 0; }
-    gs.url = u; gs.key = k; gsSave(); gsHideKey(); gsSync(); }
+    gs.url = u; gs.key = k; gsSave(); gsSync(); }
   if (b.id === "gsnow") gsSync();
-  if (b.id === "gsshow") { const k = document.getElementById("gskey"), show = k.type === "password"; k.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show"; b.setAttribute("aria-pressed", String(show)); }
   if (b.id === "gsbk" || b.id === "gskeepsave") {
     if (!gs.url || !gs.key) { gsBkMsg("Set up sync first.", true); return; }
     if (!navigator.onLine) { gsBkMsg("You're offline. Try again when you're back online.", true); return; }
@@ -1297,7 +1299,7 @@ document.addEventListener("click", async ev => {
     } catch (e) { gsBkMsg(`Drive backup didn't finish: ${(e && e.message) || "network error"}.${/Unknown action/.test(e && e.message) ? " Paste the latest script and deploy a new version." : ""}`, true); }
     finally { b.disabled = false; }
   }
-  if (b.id === "gsoff") { gs.url = ""; gs.key = ""; gs.fresh = true; gs.backup = null; gsSave(); gsBk(); document.getElementById("gsurl").value = ""; document.getElementById("gskey").value = ""; gsMsg("Sync turned off on this phone. Your Google Sheet keeps its copy."); }
+  if (b.id === "gsoff") { gs.url = ""; gs.key = ""; gs.fresh = true; gs.backup = null; gsSave(); gsBk(); document.getElementById("gsurl").value = ""; document.getElementById("gskey").value = ""; gsKeyBox(); gsMsg("Sync turned off on this phone. Your Google Sheet keeps its copy."); }
 });
 async function flush(){
   if (!ref) { status("Saved on this phone", remoteOk === false); dirty = false; return; }
@@ -1647,7 +1649,7 @@ async function copyCsv(){
 }
 
 renderNav(); renderDay(); status("Saved on phone");
-{ const u = document.getElementById("gsurl"), k = document.getElementById("gskey"); if (u) u.value = gs.url || ""; if (k) k.value = gs.key || ""; gsBk(); }
+{ const u = document.getElementById("gsurl"), k = document.getElementById("gskey"); if (u) u.value = gs.url || ""; if (k) k.value = ""; gsKeyBox(); gsBk(); }
 
 try { navigator.storage?.persist?.(); } catch (e) {}
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
