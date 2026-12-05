@@ -259,7 +259,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 52. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 53. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -651,9 +651,9 @@ function mealSection(t){
     + snackSection(date) + `<div id="mtot" data-date="${date}">${mealTotals(date)}</div>` + hydrationCard(date);
 }
 function weekendTabs(wk){
-  return [5, 6].map(i => { const date = isoD(weekDate(wk, i)), n = ["bf", "lu", "di"].filter(s => (logs[mealKey(date, s)] || {}).m).length, full = n === 3;
-    const z = (logs[z2Key(wk, i)] || {}).d;
-    return `<button class="tab${full ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${i === 5 ? "Sat" : "Sun"}</b><small>${wk % 12 === 0 && i === 5 ? "Test" : full ? "Done" : z ? z2Tab(logs[z2Key(wk, i)]) : "Z2 Ride"}</small></button>`; }).join("");
+  return [5, 6].map(i => { const date = isoD(weekDate(wk, i)), test = wk % 12 === 0 && i === 5;
+    const z = (logs[z2Key(wk, i)] || {}).d, full = test ? BM.every(ev => String((logs[`bm|${wk}|${ev[0]}`] || {}).w || "").trim()) : !!z;
+    return `<button class="tab${full ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${i === 5 ? "Sat" : "Sun"}</b><small>${full ? "Done" : test ? "Test" : "Z2 Ride"}</small></button>`; }).join("");
 }
 function renderMealDay(wk){
   const t = weekDate(wk, ui.day);
@@ -1080,7 +1080,7 @@ function renderNav(){
     const done = d.items.filter(x => { const e = logs[wuKey(i, swapIt(0, x).name)] || {}; return e.d || e.s; }).length, full = d.off ? !!(logs[offKey(0, i)] || {}).d : done === d.items.length;
     return `<button class="tab${full ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${SHORT[d.day]}</b><small>${full ? "Done" : d.short}</small></button>`;
   }).join("") + [5, 6].map(i => { const z = (logs[z2Key(0, i)] || {}).d;
-    return `<button class="tab${z ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${i === 5 ? "Sat" : "Sun"}</b><small>${z ? z2Tab(logs[z2Key(0, i)]) : "Z2 Ride"}</small></button>`; }).join("");
+    return `<button class="tab${z ? " full" : ""}" data-d="${i}" aria-pressed="${ui.day === i}"><b>${i === 5 ? "Sat" : "Sun"}</b><small>${z ? "Done" : "Z2 Ride"}</small></button>`; }).join("");
   else if (ui.week <= 0) { $("tabs").innerHTML = ""; } else $("tabs").innerHTML = P.weeks[ui.week - 1].map((d, i) => {
     const hm = isHiit(ui.week, i), lifts = dayItems(ui.week, i).filter(x => x.kind !== "interval");
     const done = lifts.filter(x => { const e = logs[itemKey(ui.week, i, x, hm)] || {}; return e.d || e.s; }).length;
@@ -1405,6 +1405,7 @@ document.addEventListener("click", ev => {
 /* day timestamps: dtime|week|day = {f: first entry, c: day complete} */
 const dtKey = () => ui.week >= 1 || ui.week === -2 ? `dtime|${ui.week === -2 ? 0 : ui.week}|${ui.day}` : "";
 function dayTouch(k){ if (/^(bw|cfg|start|wlog|dnote)\|/.test(k)) return false; const t = dtKey(); if (!t || logs[t]) return false; logs[t] = {f: Date.now()}; return true; }
+document.addEventListener("input", ev => { const a = ev.target.closest && ev.target.closest('#day article.ex[data-k^="bm|"]'); if (!a) return; setTimeout(() => { dayTouch(a.dataset.k); renderNav(); dayDone(); queueSave(); }, 0); });
 function dayDone(){ const t = dtKey(), tab = $("tabs").querySelector('[aria-pressed="true"]'); if (!t || !tab) return; const o = logs[t] = logs[t] || {f: Date.now()};
   if (tab.classList.contains("full")) { if (!o.c) o.c = Date.now(); } else delete o.c; }
 document.addEventListener("change", ev => { const s = ev.target; if (s.tagName === "SELECT" && s.closest("#day .ex") && dayTouch(s.closest(".ex").dataset.k || "")) queueSave(); });
