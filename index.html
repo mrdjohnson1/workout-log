@@ -161,6 +161,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
     <details><summary>Grip work, dead hangs and day notes</summary>
       <p>Shoulders day includes DB Arnold Press, DB Front Raise and Upright Row (cable or EZ-bar). Arms day ends with grip work: E1/E2 DB Wrist Curls (palms down, then palms up) as a superset, Barbell Plate Pinch (two plates smooth side out, 3 x 30 sec; log the total plate weight and seconds held) and Fireman's Carry (DB or kettlebell, 3 x 40 yards; log the weight and yards). Plate pinch starts in Week 1.</p>
       <p>Every training day starts with a Dead Hang (in HIIT, right after the general warm-up): 2 holds, 30 sec in Week 1, adding 5 sec a week (60 sec in Week 7, 90 sec in Week 13) and holding at 120 sec from Week 19 on. Log the seconds held in Reps.</p>
+      <p>From Week 4, Legs day (Lift version) starts with sled work for USPSA first-step speed, right after the Dead Hang: Sled March 3 x 10 yd, Sled March-to-Sprint 4 x 15 yd, Sled Sprint (harness drag) 4 x 10 yd, Lateral Sled Drag 3 x 10 yd each way, then Unloaded Sprint 3 x 10 yd. Weeks 4-6 use an empty sled or about 25 lb added; after that, add weight only while your steps stay quick. Log the sled load and how many runs you finished.</p>
       <p>From Week 2, the ab work (Cable Crunch, Hanging Knee Raise, Reverse Crunch, Plank, Cable Wood Chopper, DB Side Bend) moves from Legs day to Back day. Plank, Reverse Crunch, Hanging Knee Raise and Dead Hang show Body Weight and Reps only, with no target.</p>
       <p>Each day has a Day notes box at the very bottom for anything about the session. Notes are saved with your backups.</p>
     </details>
@@ -258,7 +259,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 51. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 52. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -529,6 +530,18 @@ const ABSX = new Set(["Cable Crunch", "Hanging Knee Raise", "Reverse Crunch", "P
   const ab = L.items.filter(x => ABSX.has(x.name)); let at = B.items.length; while (at > 0 && B.items[at - 1].kind !== "lift") at--;
   wk[wk.indexOf(L)] = {...L, workout: "LEGS", items: L.items.filter(x => !ABSX.has(x.name))};
   wk[wk.indexOf(B)] = {...B, workout: "BACK + ABS", items: [...B.items.slice(0, at), ...ab, ...B.items.slice(at)]}; }));
+/* Sled work for USPSA first-step speed: Legs day, Lift version, Week 4 on, right after the Dead Hang */
+const SLED = {
+  "Sled March (push)": "Slow and deliberate. Lean into the handles and drive each foot down and back. Rest 60 sec.",
+  "Sled March-to-Sprint (push)": "March the first 5 yd, then sprint the last 10. Rest 2 min.",
+  "Sled Sprint (harness drag)": "Start from a USPSA start position (hands up or a crouch). No harness? Push the sled instead. Rest 2 min.",
+  "Lateral Sled Drag": "Strap or handle in your hands, sled out to your side. Keep your hips and chest pointed the way you travel. Each direction. Rest 90 sec.",
+  "Unloaded Sprint": "No sled, right after the sled work, at full speed. Rest 90 sec."
+};
+const SLEDI = [["Sled March (push)", "3 x 10 yd"], ["Sled March-to-Sprint (push)", "4 x 15 yd"], ["Sled Sprint (harness drag)", "4 x 10 yd"], ["Lateral Sled Drag", "3 x 10 yd each way"], ["Unloaded Sprint", "3 x 10 yd"]].map(([name, target]) => ({name, target, kind: "lift"}));
+const sledHint = (w, n) => SLED[n] + (n === "Unloaded Sprint" ? "" : w <= 6 ? " Ramp-up weeks: empty sled or about 25 lb added." : " Add weight only while your steps stay quick and your posture holds.") + " Stop when your speed drops.";
+P.weeks.forEach((wk, i) => { if (i < 3) return; const L = wk.find(d => /^LEGS/.test(d.workout)); if (!L) return;
+  const at = L.items.findIndex(x => x.name === "Dead Hang") + 1; wk[wk.indexOf(L)] = {...L, items: [...L.items.slice(0, at), ...SLEDI, ...L.items.slice(at)]}; });
 const HOLI = [["2026-12-25", "Christmas Day"], ["2027-01-01", "New Year's Day"], ["2027-11-25", "Thanksgiving"], ["2027-12-25", "Christmas Day"], ["2028-01-01", "New Year's Day"]].map(([iso, name]) => { const [y, m, dd] = iso.split("-").map(Number), n = Math.round((new Date(y, m - 1, dd) - new Date(2026, 10, 30)) / 864e5); return {w: Math.floor(n / 7) + 1, d: n % 7, name}; })
   .filter(h => h.w >= 1 && h.w <= 60 && h.d < 5);
 function holidayWeek(days, hd, name, hiit){
@@ -1144,11 +1157,11 @@ function cardBody(w, di, it){
     else if (ovr) hint += "Your target. Tap Reset for automatic";
     else if (t && !first) hint += `+${p.inc} lb from last time`;
     if (lt) hint += ` · Last: <b>${lt.w ? fmt(+lt.w) + " lb" : "-"}${lt.r ? " x " + lt.r : ""}</b>`;
-  } else hint = isSmith(it.name) ? SMITH_HINT : "No target weight for this one. Log reps or notes.";
+  } else hint = SLED[it.name] ? sledHint(w, it.name) : isSmith(it.name) ? SMITH_HINT : "No target weight for this one. Log reps or notes.";
   return `<article class="ex${dn}" data-k="${kk}"><div class="r1"><h3>${esc(it.name)}</h3><span>${esc(it.target)}</span></div>
-  <div class="r2">${isPU(it.name) ? `<label class="big"><small>Target</small><div class="tin" style="height:48px;display:flex;align-items:center;justify-content:center;font:600 15px Inter,sans-serif">Body Weight</div></label>` : ""}<label class="big"${isPU(it.name) || isBW(it.name) ? ' style="display:none"' : ""}><small>Target${ovr ? ' · <button class="lnk" data-f="tr">Reset</button>' : ""}</small><input class="tin${ovr ? " ovr" : ""}" data-f="t" inputmode="decimal" value="${t ? fmt(t) : ""}" placeholder="${p ? "Set" : "-"}" aria-label="Target weight"></label>
-  ${isBW(it.name) ? bwBox : isPU(it.name) ? puLevel(e) : `<label><small>${isAssist(it.name) ? "Assist" : "Weight"}</small><input data-f="w" inputmode="decimal" placeholder="${t ? fmt(t) : "lb"}" value="${esc(e.w)}"></label>`}
-  <label><small>Reps</small><input data-f="r" inputmode="numeric" placeholder="${top || ""}" value="${esc(e.r)}"></label>
+  <div class="r2">${isPU(it.name) ? `<label class="big"><small>Target</small><div class="tin" style="height:48px;display:flex;align-items:center;justify-content:center;font:600 15px Inter,sans-serif">Body Weight</div></label>` : ""}<label class="big"${isPU(it.name) || isBW(it.name) || SLED[it.name] ? ' style="display:none"' : ""}><small>Target${ovr ? ' · <button class="lnk" data-f="tr">Reset</button>' : ""}</small><input class="tin${ovr ? " ovr" : ""}" data-f="t" inputmode="decimal" value="${t ? fmt(t) : ""}" placeholder="${p ? "Set" : "-"}" aria-label="Target weight"></label>
+  ${isBW(it.name) ? bwBox : isPU(it.name) ? puLevel(e) : `<label${it.name === "Unloaded Sprint" ? ' style="display:none"' : ""}><small>${isAssist(it.name) ? "Assist" : SLED[it.name] ? "Sled load" : "Weight"}</small><input data-f="w" inputmode="decimal" placeholder="${t ? fmt(t) : "lb"}" value="${esc(e.w)}"></label>`}
+  <label><small>${SLED[it.name] ? "Runs" : "Reps"}</small><input data-f="r" inputmode="numeric" placeholder="${SLED[it.name] ? (it.target.match(/^\d+/) || [""])[0] : top || ""}" value="${esc(e.r)}"></label>
   <button class="chk" data-f="d" aria-label="Mark done">✓</button></div>
   <div class="hint">${hint}</div>
   <details class="more"${e.n ? " open" : ""}><summary>Notes</summary><input class="txt" data-f="n" value="${esc(e.n)}" aria-label="Notes"></details></article>`;
@@ -1413,7 +1426,8 @@ function reportData(){
     const lab = i => T((i.closest("label") && i.closest("label").querySelector("small") || {}).textContent) || i.getAttribute("aria-label") || i.dataset.f;
     const vals = [];
     const hw = a.querySelector('input[data-f="w"]'), hr = a.querySelector('input[data-f="r"]'), W = hw && T(e.w), Rp = hr && T(e.r);
-    if (W && Rp) vals.push(`${W} lb x ${Rp}`); else if (W) vals.push(`${W} lb`); else if (Rp) vals.push(`${Rp} reps`);
+    if (SLED[name]) { if (W) vals.push(`${W} lb on the sled`); if (Rp) vals.push(`${Rp} runs`); }
+    else if (W && Rp) vals.push(`${W} lb x ${Rp}`); else if (W) vals.push(`${W} lb`); else if (Rp) vals.push(`${Rp} reps`);
     a.querySelectorAll("input[data-f]").forEach(i => { const f = i.dataset.f; if (["t", "w", "r", "n", "s", "d"].includes(f) || !T(i.value)) return; vals.push(`${lab(i)} ${T(i.value)}`); });
     a.querySelectorAll("select:not([data-z2]):not([data-swap])").forEach(s => { if (s.value) vals.push(`${s.getAttribute("aria-label") || "Setting"}: ${T(s.selectedOptions[0].textContent)}`); });
     items.push({name, target: [tgt, tw ? `@ ${tw} lb` : ""].filter(Boolean).join(" "), vals, notes: T(e.n), at: e.dt});
@@ -1421,24 +1435,26 @@ function reportData(){
   const dt = logs[dtKey()] || {}, wk = ui.week === -2 ? "Warm-up Week" : `Week ${ui.week}`, wo = T(($("day").querySelector(".head h2") || {}).textContent);
   return {title: `${wk}, ${DAYN[ui.day] || ""}${wo ? ": " + wo : ""}`, first: dt.f, done: dt.c, items, skipped, total, note: T((logs[`dnote|${ui.week === -2 ? 0 : ui.week}|${ui.day}`] || {}).n)};
 }
+function hms(ms){ const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return [h ? `${h} hr` : "", h || m ? `${m} min` : "", `${x} sec`].filter(Boolean).join(" "); }
 function reportText(email){
-  const R = reportData(), L = [], trained = R.first || (R.items.find(x => x.at) || {}).at;
-  const status = R.done ? (email ? `Day complete: ${ftm(R.done)}` : `Day complete: ${fdt(R.done, true)}`) : `Day not marked complete (${R.items.length} of ${R.total} done${R.skipped.length ? `, ${R.skipped.length} skipped` : ""})`;
+  const R = reportData(), L = [], ats = R.items.map(x => x.at).filter(Boolean), start = R.first || (ats.length ? Math.min(...ats) : 0), last = ats.length ? Math.max(...ats) : 0;
+  const end = R.done || last, done = R.done ? `Day complete: ${fdt(R.done, true)}` : `Day not marked complete (${R.items.length} of ${R.total} done${R.skipped.length ? `, ${R.skipped.length} skipped` : ""})`;
+  const total = start && end && end >= start ? `${R.done ? "Total time" : "Time so far (start to last completed)"}: ${hms(end - start)}` : "Total time: not available (no start or completion times recorded)";
+  const head = [`Date: ${fd(start || Date.now())}`, `Started: ${start ? fdt(start, true) : "not recorded"}`];
   if (email) {
-    L.push("Workout Log day report", R.title, `Trained: ${trained ? fd(trained) : fd(Date.now())}`);
-    if (R.first) L.push(`First entry: ${ftm(R.first)}`); L.push(status, "", `Completed (${R.items.length} of ${R.total}${R.skipped.length ? `; ${R.skipped.length} skipped` : ""})`);
-    R.items.forEach((x, i) => { L.push("", `${i + 1}. ${x.name}`); if (x.target) L.push(`   Target: ${x.target}`); if (x.vals.length) L.push(`   Logged: ${x.vals.join(", ")}`); if (x.notes) L.push(`   Notes: ${x.notes}`); if (x.at) L.push(`   Done: ${ftm(x.at)}`); });
+    L.push("Workout Log day report", R.title, ...head, "", `Completed (${R.items.length} of ${R.total}${R.skipped.length ? `; ${R.skipped.length} skipped` : ""})`);
+    R.items.forEach((x, i) => { L.push("", `${i + 1}. ${x.name}`); if (x.target) L.push(`   Target: ${x.target}`); if (x.vals.length) L.push(`   Logged: ${x.vals.join(", ")}`); if (x.notes) L.push(`   Notes: ${x.notes}`); L.push(`   Completed: ${x.at ? fdt(x.at, true) : "time not recorded"}`); });
     if (!R.items.length) L.push("", "Nothing marked done yet.");
     if (R.skipped.length) L.push("", `Skipped: ${R.skipped.join(", ")}`);
     if (R.note) L.push("", "Day notes:", R.note);
+    L.push("", done, total);
   } else {
-    L.push(`Workout Log day report (${R.title})`, `Trained: ${trained ? fd(trained) : fd(Date.now())}`);
-    if (R.first) L.push(`First entry: ${fdt(R.first, true)}`);
-    R.items.forEach((x, i) => L.push(`${i + 1}) ${x.name}${x.target ? ` (${x.target})` : ""}: ${[x.vals.join(", "), x.notes ? "Notes: " + x.notes : "", x.at ? "Done " + ftm(x.at) : "Done"].filter(Boolean).join(". ")}.`));
+    L.push(`Workout Log day report (${R.title})`, ...head);
+    R.items.forEach((x, i) => L.push(`${i + 1}) ${x.name}${x.target ? ` (${x.target})` : ""}: ${[x.vals.join(", "), x.notes ? "Notes: " + x.notes : "", x.at ? "Completed " + fdt(x.at, true) : "Completed (time not recorded)"].filter(Boolean).join(". ")}.`));
     if (!R.items.length) L.push("Nothing marked done yet.");
     if (R.skipped.length) L.push(`Skipped: ${R.skipped.join(", ")}.`);
     if (R.note) L.push(`Day notes: ${R.note}`);
-    L.push(status);
+    L.push(done, total);
   }
   return L.join("\n");
 }
