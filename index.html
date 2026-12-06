@@ -37,6 +37,7 @@ h1{font-size:24px;white-space:nowrap;line-height:1;margin:0;letter-spacing:.01em
 .weeks::-webkit-scrollbar{display:none}
 .chip{flex:none;min-width:52px;height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:18px;padding:0 10px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.full{border-color:var(--ok);color:var(--ok)}.chip.full[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
 .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .tab{height:52px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 2px;display:grid;place-items:center;line-height:1.05}
 .tab b{font-size:17px}.tab small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -259,7 +260,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 53. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 54. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -1071,9 +1072,19 @@ function lastTime(w, name){
 }
 
 const $ = id => document.getElementById(id);
+function weekDone(w){
+  const z = i => !!(logs[z2Key(w === -2 ? 0 : w, i)] || {}).d;
+  if (w === -2) return WU.every((d, i) => d.off ? !!(logs[offKey(0, i)] || {}).d : d.items.every(x => { const e = logs[wuKey(i, swapIt(0, x).name)] || {}; return e.d || e.s; })) && z(5) && z(6);
+  if (w < 1 || w > NW) return false;
+  const wkd = P.weeks[w - 1].every((d, i) => { if (d.off) return !!(logs[offKey(w, i)] || {}).d;
+    const hm = isHiit(w, i); return dayItems(w, i).filter(x => x.kind !== "interval").every(x => { const e = logs[itemKey(w, i, x, hm)] || {}; return e.d || e.s; }); });
+  const sat = w % 12 === 0 ? BM.every(ev => String((logs[`bm|${w}|${ev[0]}`] || {}).w || "").trim()) : z(5);
+  return wkd && sat && z(6);
+}
+const wchip = (w, label) => { const f = weekDone(w); return `<button class="chip${f ? " full" : ""}" data-w="${w}" aria-pressed="${ui.week === w}"${f ? ` aria-label="${label}, complete"` : ""}>${label}${f ? " ✓" : ""}</button>`; };
 function renderNav(){
-  $("weeks").innerHTML = `<button class="chip" data-w="0" aria-pressed="${ui.week === 0}">Start</button><button class="chip" data-w="-1" aria-pressed="${ui.week === -1}">Body</button>` + (ui.blk === 1 ? `<button class="chip" data-w="-2" aria-pressed="${ui.week === -2}">Warm-up</button>` : "") + (ui.blk > 1 ? `<button class="chip" data-blk="${ui.blk - 1}">&lsaquo; Block ${ui.blk - 1}</button>` : "")
-    + Array.from({length: BL}, (_, i) => (ui.blk - 1) * BL + i + 1).map(w => `<button class="chip" data-w="${w}" aria-pressed="${ui.week === w}">Wk ${w}</button>`).join("")
+  $("weeks").innerHTML = `<button class="chip" data-w="0" aria-pressed="${ui.week === 0}">Start</button><button class="chip" data-w="-1" aria-pressed="${ui.week === -1}">Body</button>` + (ui.blk === 1 ? wchip(-2, "Warm-up") : "") + (ui.blk > 1 ? `<button class="chip" data-blk="${ui.blk - 1}">&lsaquo; Block ${ui.blk - 1}</button>` : "")
+    + Array.from({length: BL}, (_, i) => (ui.blk - 1) * BL + i + 1).map(w => wchip(w, `Wk ${w}`)).join("")
     + (ui.blk < NW / BL ? `<button class="chip" data-blk="${ui.blk + 1}">Block ${ui.blk + 1} &rsaquo;</button>` : "");
   $("tabs").hidden = ui.week <= 0 && ui.week !== -2;
   if (ui.week === -2) $("tabs").innerHTML = WU.map((d, i) => {
