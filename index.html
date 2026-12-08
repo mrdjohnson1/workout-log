@@ -260,7 +260,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 54. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 55. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -794,6 +794,36 @@ const SWAPS = {"Hack Squat": [["Leg Press", "4 x 10-15", 5, false], ["Smith Mach
   "Assisted Dips (chest lean)": [["Seated Tricep Pushdown", "3 x 8-12", 5, true]],
   "C2. Assisted Dips": [["C2. Seated Tricep Pushdown", "3 x 8-12", 5, true]],
   "Assisted Push-ups (Smith Machine)": [["Assisted Push-ups (Hammer Strength Rack)", "2 x 10-15", 0, false, true]]};
+/* HS = Hammer Strength. [name, inc]; reps come from the exercise it replaces; double progression (add weight at the top of the rep range) */
+const HSW = {
+  "Incline Barbell Press": [["HS Iso-Lateral Incline Press", 10], ["HS MTS Iso-Lateral Incline Press", 10]],
+  "Incline DB Press": [["HS Iso-Lateral Super Incline Press", 10]],
+  "Flat DB Press": [["HS Iso-Lateral Bench Press", 10]],
+  "Flat Barbell Press": [["HS Iso-Lateral Horizontal Bench Press", 10]],
+  "Machine Chest Press": [["HS Iso-Lateral Wide Chest", 10], ["HS MTS Iso-Lateral Chest Press", 10]],
+  "Decline Barbell Press": [["HS Iso-Lateral Decline Chest Press", 10], ["HS MTS Iso-Lateral Decline Press", 10]],
+  "Pec Deck": [["HS Super Fly", 5]],
+  "Assisted Dips (chest lean)": [["HS Seated Dip", 10]],
+  "Lat Pulldown": [["HS Iso-Lateral Front Lat Pulldown", 10], ["HS Iso-Lateral Wide Pulldown", 10], ["HS MTS Iso-Lateral Front Pulldown", 10]],
+  "Chest-Supported Row": [["HS Iso-Lateral Row", 10], ["HS Iso-Lateral Low Row", 10], ["HS Iso-Lateral T-Bar Row", 10], ["HS MTS Iso-Lateral Row", 10]],
+  "Machine High Row": [["HS Iso-Lateral High Row", 10], ["HS MTS Iso-Lateral High Row", 10]],
+  "One-Arm DB Row": [["HS Iso-Lateral D.Y. Row", 5]],
+  "Straight-Arm Pulldown": [["HS Pullover", 5]],
+  "Cable Crunch": [["HS MTS Abdominal Crunch", 5], ["HS Abdominal / Oblique Crunch", 5]],
+  "Hack Squat": [["HS Hack Squat", 10]],
+  "Leg Press": [["HS Linear Leg Press", 10]],
+  "Leg Extension": [["HS Iso-Lateral Leg Extension", 5], ["HS MTS Iso-Lateral Leg Extension", 5]],
+  "Lying Leg Curl": [["HS Iso-Lateral Leg Curl", 5], ["HS Iso-Lateral Kneeling Leg Curl", 5], ["HS MTS Iso-Lateral Kneeling Leg Curl", 5]],
+  "Seated DB Shoulder Press": [["HS Iso-Lateral Shoulder Press", 10]],
+  "Machine Shoulder Press": [["HS MTS Iso-Lateral Shoulder Press", 10]],
+  "DB Lateral Raise": [["HS Lateral Raise", 5]],
+  "A1. EZ-Bar Curl": [["A1. HS Seated Biceps", 5], ["A1. HS MTS Iso-Lateral Biceps Curl", 5]],
+  "B2. Overhead Cable Triceps Ext": [["B2. HS MTS Iso-Lateral Triceps Extension", 5]],
+  "C2. Assisted Dips": [["C2. HS Seated Dip", 10]]
+};
+{ const base = {}; P.weeks.concat(H.weeks).forEach(w => w.forEach(d => d.items.forEach(i => { if (i.kind === "lift" && !base[i.name]) base[i.name] = i.target; })));
+  for (const [b, l] of Object.entries(HSW)) { const reps = (b === "Hack Squat" ? "4 x 8-12" : b === "Leg Press" ? "4 x 10-15" : base[b] || "3 x 10-12").replace(/\s*\(.*\)$/, "");
+    SWAPS[b] = (SWAPS[b] || []).concat(l.map(([n, inc]) => [n, reps, inc, true])); } }
 const ALT = {}; Object.values(SWAPS).forEach(l => l.forEach(([n, reps, inc, dp, noT]) => { ALT[n] = {reps, inc, dp, noT}; }));
 const swapKey = (w, n) => `${w}|SWAP|${n}`;
 function swapIt(w, it){
@@ -1214,7 +1244,7 @@ function renderStart(){
       <input data-f="w" inputmode="decimal" placeholder="lb" value="${esc(e.w)}" aria-label="${esc(n)} starting weight"></article>`;
     }).join("");
   }
-  h += `<h3 class="grp">Other swaps</h3><div class="note">Starting weights for every alternative in a dropdown (Hack Squat swaps are listed next). Dumbbell lifts are the weight of one dumbbell.</div>` + Object.entries(SWAPS).filter(([b]) => b !== "Hack Squat" && !isPU(b)).flatMap(([b, l]) => l.filter(a => !(a[0] in firstWk)).map(a => [a[0], `${a[1]}, swap for ${b.replace(/^[A-Z]\d\. /, "")}`])).map(([n, reps]) => `<article class="ex srow" data-k="start|${n}"><div><h3>${n}</h3><small>${reps}</small></div><input data-f="w" inputmode="decimal" placeholder="lb" value="${esc((logs[`start|${n}`] || {}).w)}" aria-label="${n} starting weight"></article>`).join("") + `<h3 class="grp">Hack Squat swaps</h3><div class="note">Starting weights for the swaps you can pick on leg day when the gym has no hack squat machine. Goblet Squat is the weight of one dumbbell.</div>` + SWAPS["Hack Squat"].map(([n, reps]) => `<article class="ex srow" data-k="start|${n}"><div><h3>${n}</h3><small>${reps}</small></div><input data-f="w" inputmode="decimal" placeholder="lb" value="${esc((logs[`start|${n}`] || {}).w)}" aria-label="${n} starting weight"></article>`).join("");
+  h += `<h3 class="grp">Other swaps</h3><div class="note">Starting weights for every alternative in a dropdown (Hack Squat swaps are listed next). Dumbbell lifts are the weight of one dumbbell. HS = Hammer Strength; MTS = its pin-stack (selectorized) line. On Iso-Lateral and other plate-loaded HS machines, log the total plates on both arms. On MTS machines, log the total of both stacks. Each machine keeps its own weight history.</div>` + Object.entries(SWAPS).filter(([b]) => b !== "Hack Squat" && !isPU(b)).flatMap(([b, l]) => l.filter(a => !(a[0] in firstWk)).map(a => [a[0], `${a[1]}, swap for ${b.replace(/^[A-Z]\d\. /, "")}`])).map(([n, reps]) => `<article class="ex srow" data-k="start|${n}"><div><h3>${n}</h3><small>${reps}</small></div><input data-f="w" inputmode="decimal" placeholder="lb" value="${esc((logs[`start|${n}`] || {}).w)}" aria-label="${n} starting weight"></article>`).join("") + `<h3 class="grp">Hack Squat swaps</h3><div class="note">Starting weights for the swaps you can pick on leg day when the gym has no hack squat machine. Goblet Squat is the weight of one dumbbell.</div>` + SWAPS["Hack Squat"].map(([n, reps]) => `<article class="ex srow" data-k="start|${n}"><div><h3>${n}</h3><small>${reps}</small></div><input data-f="w" inputmode="decimal" placeholder="lb" value="${esc((logs[`start|${n}`] || {}).w)}" aria-label="${n} starting weight"></article>`).join("");
   h += `<h3 class="grp">Water and Electrolytes</h3>
   <article class="ex srow" data-k="cfg|h2ogoal"><div><h3>Daily water goal</h3><small>Ounces (plan default 128)</small></div><input data-f="w" inputmode="numeric" placeholder="128" value="${esc((logs["cfg|h2ogoal"] || {}).w)}" aria-label="Daily water goal"></article>
   <article class="ex srow" data-k="cfg|nalimit"><div><h3>Daily sodium limit</h3><small>Milligrams (default 1,500)</small></div><input data-f="w" inputmode="numeric" placeholder="1500" value="${esc((logs["cfg|nalimit"] || {}).w)}" aria-label="Daily sodium limit"></article>`;
