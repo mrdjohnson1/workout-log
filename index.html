@@ -162,7 +162,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
     <details><summary>Grip work, dead hangs and day notes</summary>
       <p>Shoulders day includes DB Arnold Press, DB Front Raise and Upright Row (cable or EZ-bar). Arms day ends with grip work: E1/E2 DB Wrist Curls (palms down, then palms up) as a superset, Barbell Plate Pinch (two plates smooth side out, 3 x 30 sec, always 45 lb total; log the seconds held) and Fireman's Carry (DB or kettlebell, 3 x 40 yards; log the weight and yards). Plate pinch starts in Week 1.</p>
       <p>Every training day starts with a Dead Hang (in HIIT, right after the general warm-up): 2 holds, 30 sec in Week 1, adding 5 sec a week (60 sec in Week 7, 90 sec in Week 13) and holding at 120 sec from Week 19 on. Log the seconds held in Reps.</p>
-      <p>From Week 4 (Lift version): Arms day adds EZ-Bar Reverse Curl 3 x 10-12 after the hammer curl bar curls, and C1 can swap to Underhand Lat Pulldown; the hammer curl bar curls can swap to Swiss Bar Hammer Curl. Back day adds Close-Grip Lat Pulldown 3 x 10-12 after the Lat Pulldown. Legs day adds Hip Thrust Machine 3 x 8-12 after the Trap Bar Deadlift (swap: Barbell Hip Thrust or HS Glute Drive), and Assisted Bulgarian Split Squat 3 x 8-10 each leg and Assisted Lateral Lunge 3 x 8-10 each side after the DB Step-Up. Barbell Plate Pinch stays at 45 lb every week.</p>
+      <p>From Week 2, the hammer curl bar curls can swap to Swiss Bar Hammer Curl, and C1 Assisted Chin-ups can swap to Underhand Lat Pulldown. From Week 4 (Lift version): Arms day adds EZ-Bar Reverse Curl 3 x 10-12 after the hammer curl bar curls. Back day adds Close-Grip Lat Pulldown 3 x 10-12 after the Lat Pulldown. Legs day adds Hip Thrust Machine 3 x 8-12 after the Trap Bar Deadlift (swap: Barbell Hip Thrust or HS Glute Drive), and Assisted Bulgarian Split Squat 3 x 8-10 each leg and Assisted Lateral Lunge 3 x 8-10 each side after the DB Step-Up. Barbell Plate Pinch stays at 45 lb every week.</p>
       <p>From Week 4, Legs day (Lift version) starts with sled work for USPSA first-step speed, right after the Dead Hang: Sled March 3 x 10 yd, Sled March-to-Sprint 4 x 15 yd, Sled Sprint (harness drag) 4 x 10 yd, Lateral Sled Drag 3 x 10 yd each way, then Unloaded Sprint 3 x 10 yd. Weeks 4-6 use an empty sled or about 25 lb added; after that, add weight only while your steps stay quick. Log the sled load and how many runs you finished.</p>
       <p>From Week 2, the ab work (Cable Crunch, Hanging Knee Raise, Reverse Crunch, Plank, Cable Wood Chopper, DB Side Bend) moves from Legs day to Back day. Plank, Reverse Crunch, Hanging Knee Raise and Dead Hang show Body Weight and Reps only, with no target.</p>
       <p>Each day has a Day notes box at the very bottom for anything about the session. Notes are saved with your backups.</p>
@@ -261,7 +261,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 56. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 57. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -841,7 +841,7 @@ const HSW = {
 SWAPS["Hammer Curl (hammer curl bar)"] = (SWAPS["Hammer Curl (hammer curl bar)"] || []).concat([["Swiss Bar Hammer Curl", "3 x 10-12", 5, true]]);
 SWAPS["C1. Assisted Chin-ups"] = (SWAPS["C1. Assisted Chin-ups"] || []).concat([["C1. Underhand Lat Pulldown", "3 x 8-12", 5, true]]);
 SWAPS["Hip Thrust Machine"] = [["Barbell Hip Thrust", "3 x 8-12", 10, true], ["HS Glute Drive", "3 x 8-12", 10, true]];
-const MINW = {"Swiss Bar Hammer Curl": 4, "C1. Underhand Lat Pulldown": 4};
+const MINW = {"Swiss Bar Hammer Curl": 2, "C1. Underhand Lat Pulldown": 2};
 const ALT = {}; Object.values(SWAPS).forEach(l => l.forEach(([n, reps, inc, dp, noT]) => { ALT[n] = {reps, inc, dp, noT}; }));
 const swapKey = (w, n) => `${w}|SWAP|${n}`;
 function swapIt(w, it){
