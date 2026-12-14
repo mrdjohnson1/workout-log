@@ -165,8 +165,8 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <p>Every training day starts with a Dead Hang (in HIIT, right after the general warm-up): 2 holds, 30 sec in Week 1, adding 5 sec a week (60 sec in Week 7, 90 sec in Week 13) and holding at 120 sec from Week 19 on. Log the seconds held in Reps.</p>
       <p>Dry fire is part of every day from Mon Nov 30. Days 1-28 list that day's two Competence drills. From Mon Dec 28, each day lists Refinement and Repetition Drills 1-14 plus 15-27 or 28-38 (they alternate by the sessions you complete), then the Competence drills that fit the day: standing drills on Legs day, movement drills on Chest, Back and Shoulders days, and all of them on Arms day, weekends and days off. Every day ends with Competence (All Drills) and Refinement and Repetition (All Drills). Check what you do, Skip the rest (or tap Skip the rest of today's dry fire options), and log your dry fire minutes. A day shows Done once its workout and dry fire are all checked or skipped.</p>
       <p>From Week 3, Shoulders day adds DB Shoulder Shrug 3 x 12-15 after the Upright Row (swaps: Barbell, Smith Machine or Trap Bar Shrug).</p>
-      <p>From Week 2, the hammer curl bar curls can swap to Swiss Bar Hammer Curl, and C1 Assisted Chin-ups can swap to Underhand Lat Pulldown. From Week 4 (Lift version): Arms day adds EZ-Bar Reverse Curl 3 x 10-12 after the hammer curl bar curls. Back day adds Close-Grip Lat Pulldown 3 x 10-12 after the Lat Pulldown. Legs day adds Hip Thrust Machine 3 x 8-12 after the Trap Bar Deadlift (swap: Barbell Hip Thrust or HS Glute Drive), and Assisted Bulgarian Split Squat 3 x 8-10 each leg and Assisted Lateral Lunge 3 x 8-10 each side after the DB Step-Up. Barbell Plate Pinch stays at 45 lb every week.</p>
-      <p>From Week 4, Legs day (Lift version) starts with sled work for USPSA first-step speed, right after the Dead Hang: Sled March 3 x 10 yd, Sled March-to-Sprint 4 x 15 yd, Sled Sprint (harness drag) 4 x 10 yd, Lateral Sled Drag 3 x 10 yd each way, then Unloaded Sprint 3 x 10 yd. Weeks 4-6 use an empty sled or about 25 lb added; after that, add weight only while your steps stay quick. Log the sled load and how many runs you finished.</p>
+      <p>From Week 2, the hammer curl bar curls can swap to Swiss Bar Hammer Curl, and C1 Assisted Chin-ups can swap to Underhand Lat Pulldown. From Week 4 (Lift version): Arms day adds EZ-Bar Reverse Curl 3 x 10-12 after the hammer curl bar curls. Back day adds Close-Grip Lat Pulldown 3 x 10-12 after the Lat Pulldown. From Week 5, Legs day adds Hip Thrust Machine 3 x 8-12 after the Trap Bar Deadlift (swap: Barbell Hip Thrust or HS Glute Drive), and Assisted Bulgarian Split Squat 3 x 8-10 each leg and Assisted Lateral Lunge 3 x 8-10 each side after the DB Step-Up. Barbell Plate Pinch stays at 45 lb every week.</p>
+      <p>From Week 5, Legs day (Lift version) starts with sled work for USPSA first-step speed, right after the Dead Hang: Sled March 3 x 10 yd, Sled March-to-Sprint 4 x 15 yd, Sled Sprint (harness drag) 4 x 10 yd, Lateral Sled Drag 3 x 10 yd each way, then Unloaded Sprint 3 x 10 yd. Weeks 5-7 use an empty sled or about 25 lb added; after that, add weight only while your steps stay quick. Log the sled load and how many runs you finished.</p>
       <p>From Week 2, the ab work (Cable Crunch, Hanging Knee Raise, Reverse Crunch, Plank, Cable Wood Chopper, DB Side Bend) moves from Legs day to Back day. Plank, Reverse Crunch, Hanging Knee Raise and Dead Hang show Body Weight and Reps only, with no target.</p>
       <p>Each day has a Day notes box at the very bottom for anything about the session. Notes are saved with your backups.</p>
     </details>
@@ -265,7 +265,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 60. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 61. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -545,8 +545,8 @@ const SLED = {
   "Unloaded Sprint": "No sled, right after the sled work, at full speed. Rest 90 sec."
 };
 const SLEDI = [["Sled March (push)", "3 x 10 yd"], ["Sled March-to-Sprint (push)", "4 x 15 yd"], ["Sled Sprint (harness drag)", "4 x 10 yd"], ["Lateral Sled Drag", "3 x 10 yd each way"], ["Unloaded Sprint", "3 x 10 yd"]].map(([name, target]) => ({name, target, kind: "lift"}));
-const sledHint = (w, n) => SLED[n] + (n === "Unloaded Sprint" ? "" : w <= 6 ? " Ramp-up weeks: empty sled or about 25 lb added." : " Add weight only while your steps stay quick and your posture holds.") + " Stop when your speed drops.";
-P.weeks.forEach((wk, i) => { if (i < 3) return; const L = wk.find(d => /^LEGS/.test(d.workout)); if (!L) return;
+const sledHint = (w, n) => SLED[n] + (n === "Unloaded Sprint" ? "" : w <= 7 ? " Ramp-up weeks: empty sled or about 25 lb added." : " Add weight only while your steps stay quick and your posture holds.") + " Stop when your speed drops.";
+P.weeks.forEach((wk, i) => { if (i < 4) return; const L = wk.find(d => /^LEGS/.test(d.workout)); if (!L) return;
   const at = L.items.findIndex(x => x.name === "Dead Hang") + 1; wk[wk.indexOf(L)] = {...L, items: [...L.items.slice(0, at), ...SLEDI, ...L.items.slice(at)]}; });
 /* Week 4 on: new exercises in the Lift version, placed after an anchor exercise */
 const NEWX = {
@@ -557,8 +557,8 @@ const NEWX = {
   "Assisted Lateral Lunge": "Step wide to the side and sit back into that hip, other leg straight. Hold a rack or TRX for balance. Add a light dumbbell or kettlebell once it feels steady. Log the weight (if any) and reps."
 };
 const NEWI = [["ARMS", "Hammer Curl (hammer curl bar)", [["EZ-Bar Reverse Curl", "3 x 10-12"]]], ["BACK", "Lat Pulldown", [["Close-Grip Lat Pulldown", "3 x 10-12"]]],
-  ["LEGS", "Trap Bar Deadlift", [["Hip Thrust Machine", "3 x 8-12"]]], ["LEGS", "DB Step-Up", [["Assisted Bulgarian Split Squat", "3 x 8-10 each leg"], ["Assisted Lateral Lunge", "3 x 8-10 each side"]]]];
-P.weeks.forEach((wk, i) => { if (i < 3) return; NEWI.forEach(([wo, after, add]) => { const di = wk.findIndex(d => new RegExp("^" + wo).test(d.workout)); if (di < 0) return;
+  ["LEGS", "Trap Bar Deadlift", [["Hip Thrust Machine", "3 x 8-12"]], 5], ["LEGS", "DB Step-Up", [["Assisted Bulgarian Split Squat", "3 x 8-10 each leg"], ["Assisted Lateral Lunge", "3 x 8-10 each side"]], 5]];
+P.weeks.forEach((wk, i) => { if (i < 3) return; NEWI.forEach(([wo, after, add, mw = 4]) => { if (i + 1 < mw) return; const di = wk.findIndex(d => new RegExp("^" + wo).test(d.workout)); if (di < 0) return;
   const it = wk[di].items, at = it.findIndex(x => x.name === after); const ins = add.map(([name, target]) => ({name, target, kind: "lift"}));
   wk[di] = {...wk[di], items: at < 0 ? [...it, ...ins] : [...it.slice(0, at + 1), ...ins, ...it.slice(at + 1)]}; }); });
 /* Dry fire (from the Dry Fire Programs app): Competence (28 days) and Refinement and Repetition by Steve Anderson (38 drills) */
