@@ -195,6 +195,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <p>The elliptical has levels too. Advanced is your original 20-minute elliptical routine (Resistance 5 to 14, Incline 5 to 11); the levels below it lower the resistance and incline: Beginner peaks at Resistance 10, Incline 7; Beginner-Intermediate at 11 and 8; Intermediate at 12 and 9; Intermediate-Advanced at 13 and 10.</p>
       <p>Every elliptical workout has an Elliptical type dropdown. Pick Resistance only when the machine has no incline: the app moves the incline work into resistance, adding 1 resistance level for every 2 incline steps above 5 (the hill push becomes a heavy push), up to 20. Your choice is saved for that day and becomes the default for the next elliptical workout.</p>
       <p>The Stair Master and treadmill follow the same 20-minute pattern as your elliptical workout: 2 minutes recover, 1 minute push, with the settings climbing to a peak at minutes 12 to 15 and then tapering off to the finish. On the treadmill, elliptical resistance becomes speed and elliptical incline becomes treadmill incline. The Stair Master has no incline, only speed levels, so each 2-step rise in elliptical incline becomes 1 level higher, and each push adds levels on top of that. Steps per minute are an average (about 24 at Level 1, plus about 7 per level); your machine may differ a little.</p>
+      <p>From Week 5, each HIIT session's times run start to finish: Min 0-5 is the warm-up at the session's recover setting, the intervals follow, and the last 5 minutes are the cool-down at the same setting, so a 24-minute session shows Min 0-34.</p>
       <p>Session length grows with each 4-week cycle: 20 minutes of intervals in Weeks 1-3, 24 in Weeks 4-7, 27 in Weeks 8-11, then 30 from Week 12 on. From Week 4, warm-up and cool-down are 5 minutes each, so a 30-minute session takes 40 minutes in all. The extra minutes repeat the peak push and recover minutes. Advanced+ (Weeks 20-24 and 56-60) is 40 minutes in all: a 5-minute warm-up, the 5 pushes twice, 3 sprints, and a 5-minute cool-down. The steady-state weeks (25-48) stay at 30 minutes with a 3-5 minute warm-up and cool-down.</p>
       <p>From Week 4, the air bike joins the rotation as a fourth machine: Air Bike, Elliptical, Stair Master, Treadmill, repeating (Weeks 4, 8, 12 and so on are air bike weeks). Each machine now comes around every 4 weeks. Air bike targets are watts set from your baseline on the Start tab: pushes at 70% (Beginner-Intermediate), 80%, 90% and 100% (Advanced), recoveries at about half that, with the same 1 minute hard, 2 minutes easy pattern and the same session lengths. Advanced+ adds 110% pushes and all-out sprints.</p>
       <p>All four machines step up a level together every 4 weeks: Beginner (Weeks 1-3), Beginner-Intermediate (4-7), Intermediate (8-11), Intermediate-Advanced (12-15), Advanced (16-19), then Advanced+ (20-24). Elliptical Advanced+ follows the same timing: pushes at Resistance 12 to 16 (one is a hill push at Incline 13), two 30-second sprints at Resistance 14 with an all-out stride rate, and recoveries at Resistance 5 to 7. Stair Master Advanced+ is your 20-minute routine with a 3-minute warm-up, 5 one-minute pushes at Levels 12 to 18 with 90-second recoveries, two 30-second all-out sprints at Levels 16 to 20, and a 2-minute cool-down. Treadmill Advanced+ follows the same timing: pushes at 6.5 to 7.5 mph (one is a 5% hill push at 6.0 mph), two 30-second sprints at 8.0 to 8.5 mph, and walking recoveries at 3.5 to 3.8 mph. Start speeding up about 10 seconds before each push, since the belt takes time to change speed. Treadmill speeds show minutes per mile first, with mph in parentheses. Machine levels and speeds are starting points: adjust so the push minutes feel hard and the recover minutes feel easy, and slow down if your knees or shins complain.</p>
@@ -265,7 +266,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 61. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 62. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -800,7 +801,17 @@ function ssVariant(w, it){
   if (M === "S") { const lv = SS_S[L]; return {...it, name: "Steady State Stair Master (30 min)", level: LVL[L], target: LVL[L], intervals: body(`Level ${lv} (about ${17 + 7 * lv} steps/min)`)}; }
   const [rr, ii] = SS_E[L]; return {...it, name: "Steady State Elliptical (30 min)", level: LVL[L], target: LVL[L], intervals: body(`Resistance ${rr}, Incline ${ii}`)};
 }
-function hiitVariant(w, d, it){
+function hiitVariant(w, d, it){ return withTimeline(w, hiitVariant0(w, d, it)); }
+function withTimeline(w, v){
+  const iv = v.intervals || [];
+  if (w < 5 || /^Steady/.test(v.name) || !iv.length || iv[0].name !== "Warm Up" || iv[iv.length - 1].name !== "Cool Down") return v;
+  const mins = iv.slice(1, -1), q = x => /^Min (\d+)-(\d+)$/.exec(x.name); if (!mins.length || !mins.every(q)) return v;
+  const first = mins[0], base = first.target.replace(/ \((recover|push)\)$/, ""), end = +q(mins[mins.length - 1])[2];
+  return {...v, intervals: [{name: "Min 0-5", target: `${base} (warm-up)`, ...(first.pct ? {pct: first.pct} : {})},
+    ...mins.map(x => { const [, a, b] = q(x); return {...x, name: `Min ${+a + 5}-${+b + 5}`}; }),
+    {name: `Min ${end + 5}-${end + 10}`, target: `${base} (cool-down)`, ...(first.pct ? {pct: first.pct} : {})}]};
+}
+function hiitVariant0(w, d, it){
   if (w >= 25 && w <= 48) return ssVariant(w, it);
   SEGW = w;
   const L = hLvl(w), ADV = hAdv(w), M = mach(w);
@@ -1390,7 +1401,7 @@ function hiitCard(it, kk, e, dn){
     if (/Elliptical/.test(it.name)) { es = ellSel(+m[1], +m[2]); if (ellMode(+m[1], +m[2]) === "r") it = ellResOnly(it); } } }
   buildSegs(it.intervals);
   return `<article class="ex hiit${dn}" data-k="${kk}"><div class="r1"><h3>${esc(it.name)}</h3><span>${esc(it.level ? it.level + " level" : "3 days a week, never on leg day")}</span></div>${es}
-  <div class="simple"><p class="hint" style="margin:0;align-self:center">${/Air Bike/.test(it.name) ? BIKE_NOTE + " " : ""}${it.level === "Advanced+" ? "Warm-up and cool-down are built into the 40 minutes. Start the timer at 0:00." : /Steady State/.test(it.name) || !(m && +m[1] >= 4) ? "Warm up 3-5 min, run the intervals below, then cool down 3-5 min." : "Warm up 5 min, run the intervals below, then cool down 5 min."}</p><button class="chk" data-f="d" aria-label="Mark done">✓</button></div>
+  <div class="simple"><p class="hint" style="margin:0;align-self:center">${/Air Bike/.test(it.name) ? BIKE_NOTE + " " : ""}${it.level === "Advanced+" ? "Warm-up and cool-down are built into the 40 minutes. Start the timer at 0:00." : /Steady State/.test(it.name) || !(m && +m[1] >= 4) ? "Warm up 3-5 min, run the intervals below, then cool down 3-5 min." : +m[1] >= 5 ? "The times below include a 5-min warm-up and a 5-min cool-down at the recover setting. Start the timer at 0:00." : "Warm up 5 min, run the intervals below, then cool down 5 min."}</p><button class="chk" data-f="d" aria-label="Mark done">✓</button></div>
   <ul class="iv">${it.intervals.map(iv => `<li data-n="${esc(iv.name)}"><span>${esc(iv.name)}</span><span>${esc(iv.target)}</span></li>`).join("")}</ul></article>`;
 }
 function tick(){
