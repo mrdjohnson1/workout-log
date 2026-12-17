@@ -38,6 +38,10 @@ h1{font-size:24px;white-space:nowrap;line-height:1;margin:0;letter-spacing:.01em
 .chip{flex:none;min-width:52px;height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:18px;padding:0 10px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.full{border-color:var(--ok);color:var(--ok)}
+.athrem{display:flex;align-items:center;gap:10px;justify-content:space-between;border:2px solid #d9472b;border-radius:12px;padding:10px 12px;margin:0 0 12px;color:#d9472b;font-size:18px}.athrem b{font-weight:800}.athrem .btn{flex:0 0 auto;color:var(--ink)}
+.chip.ath{border-color:#d9472b;color:#d9472b}.chip.ath[aria-pressed=true]{background:#d9472b;color:#fff}
+.athtab{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:14px}.athtab th,.athtab td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.athtab small{color:var(--mute)}
+.athlist{padding-left:20px;line-height:1.5}.athlist li{margin:0 0 8px}
 .dfrow{display:flex;align-items:center;gap:10px}.dfrow .dfn{flex:1;min-width:0}.dfrow h3{margin:0 0 2px}.dfl{color:var(--mute);font-size:13px}.ex.df,.ex.dftime{padding-top:12px;padding-bottom:12px}.chip.full[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
 .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .tab{height:52px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 2px;display:grid;place-items:center;line-height:1.05}
@@ -266,7 +270,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 62. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 63. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -1190,6 +1194,7 @@ function weekDone(w){
 const wchip = (w, label) => { const f = weekDone(w); return `<button class="chip${f ? " full" : ""}" data-w="${w}" aria-pressed="${ui.week === w}"${f ? ` aria-label="${label}, complete"` : ""}>${label}${f ? " ✓" : ""}</button>`; };
 function renderNav(){
   $("weeks").innerHTML = `<button class="chip" data-w="0" aria-pressed="${ui.week === 0}">Start</button><button class="chip" data-w="-1" aria-pressed="${ui.week === -1}">Body</button>` + (ui.blk === 1 ? wchip(-2, "Warm-up") : "") + (ui.blk > 1 ? `<button class="chip" data-blk="${ui.blk - 1}">&lsaquo; Block ${ui.blk - 1}</button>` : "")
+    + (ui.blk === 2 ? `<button class="chip ath" data-w="-3" aria-pressed="${ui.week === -3}">Athletics</button>` : "")
     + Array.from({length: BL}, (_, i) => (ui.blk - 1) * BL + i + 1).map(w => wchip(w, `Wk ${w}`)).join("")
     + (ui.blk < NW / BL ? `<button class="chip" data-blk="${ui.blk + 1}">Block ${ui.blk + 1} &rsaquo;</button>` : "");
   $("tabs").hidden = ui.week <= 0 && ui.week !== -2;
@@ -1260,7 +1265,7 @@ function dfSection(){
   its.map(x => { const e = logs[x.k] || {}; return `<article class="ex df${e.d ? " done" : ""}" data-k="${esc(x.k)}"><div class="dfrow"><div class="dfn"><h3>${esc(x.name)}</h3><small class="dfl">${esc(x.label)}</small></div><button class="chk" data-f="d" aria-label="Mark done">✓</button></div></article>`; }).join("") +
   `<button class="skiprest" data-dfskip="1">Skip the rest of today's dry fire options</button>`;
 }
-function renderDay(){ renderDay0(); if (ui.week >= 1) $("day").insertAdjacentHTML("beforeend", dfSection()); if (ui.week >= 1 || ui.week === -2) { addSkips(); $("day").insertAdjacentHTML("beforeend", (skipCards().length ? `<button class="skiprest" data-skiprest="1">Skip the rest of today's exercises</button>` : "") + dayNote() + `<div class="btns" style="margin-top:12px"><button class="btn" id="dayrep">Day report</button></div>`); } }
+function renderDay(){ renderDay0(); if (ui.week === 12 && ui.day >= 4) $("day").insertAdjacentHTML("afterbegin", ATH_REM); if (ui.week >= 1) $("day").insertAdjacentHTML("beforeend", dfSection()); if (ui.week >= 1 || ui.week === -2) { addSkips(); $("day").insertAdjacentHTML("beforeend", (skipCards().length ? `<button class="skiprest" data-skiprest="1">Skip the rest of today's exercises</button>` : "") + dayNote() + `<div class="btns" style="margin-top:12px"><button class="btn" id="dayrep">Day report</button></div>`); } }
 const skipCards = () => [...document.querySelectorAll('#day article.ex[data-k]')].filter(a => a.querySelector('button.chk[data-f="d"]') && !/\|Z2$|^off\|/.test(a.dataset.k));
 function addSkips(){
   skipCards().forEach(a => { const e = logs[a.dataset.k] || {}, sk = !!e.s && !e.d, b = `<button class="skp" data-f="s" aria-pressed="${sk}" aria-label="Skip this exercise">Skip</button>`;
@@ -1271,8 +1276,11 @@ function dayNote(){
   const k = `dnote|${ui.week === -2 ? 0 : ui.week}|${ui.day}`, v = (logs[k] || {}).n || "";
   return `<h3 class="grp">Day notes</h3><article class="ex" data-k="${k}"><textarea data-f="n" rows="4" placeholder="How the day went: energy, sleep, soreness, PRs, anything to remember" aria-label="Day notes" style="width:100%;box-sizing:border-box;min-height:110px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px/1.4 Inter,sans-serif;padding:10px">${esc(v)}</textarea></article>`;
 }
+const ATH_PAGE = '<div class="head"><div><p>Block 2 plan</p><h2>Athletics Block: Weeks 13-24 (proposed)</h2></div></div><p class="hint">Shift toward athletic training that carries over to USPSA stages, starting after Block 1. Block 1 (Weeks 1-12) stays as is.</p><table class="athtab"><thead><tr><th>Weeks</th><th>Phase</th><th>Goal</th></tr></thead><tbody><tr><td><b>Weeks 1-12</b><br><small>Nov 30 to Feb 21</small></td><td>Block 1, as is</td><td>Build a base and lose fat</td></tr><tr><td><b>Weeks 13-18</b><br><small>Feb 22 to Apr 4</small></td><td>Preseason power</td><td>Speed, power and stage-style conditioning</td></tr><tr><td><b>Weeks 19-24</b><br><small>Apr 5 to May 16</small></td><td>Early season</td><td>Keep power and strength with less volume, around matches</td></tr><tr><td><b>Weeks 25-48</b><br><small>May 17 to Oct 29</small></td><td>Season (steady state)</td><td>Maintain and recover</td></tr></tbody></table><p class="hint">Weeks 13-18 line up with Adam Gooch&#x27;s 6 Week Athletics program, which ends as the season starts in April, if you buy it.</p><h3 class="grp">What changes in Weeks 13-24</h3><ol class="athlist"><li><b>Split:</b> Move from body-part days to movement days, for example upper/lower or full body, 3-4 lifting days a week. That leaves energy for power work, dry fire and live fire.</li><li><b>Power, first in the session:</b> Box jumps or broad jumps, and medicine ball throws (rotational throws, chest passes, slams). 3-5 sets of 3-5 reps, fully rested.</li><li><b>Strength:</b> Heavier, lower-rep work on the big lifts (trap bar deadlift, split squats, presses, rows at 3-6 reps). Cut back single-muscle work like the pec deck and extra arm supersets.</li><li><b>Stage movement:</b> Keep the sled, and add short starts and stops over 2-10 yards: lateral shuffles, cone drills, and braking hard into a shooting position.</li><li><b>Core:</b> Add anti-rotation and bracing work (Pallof presses, cable chops, carries), so you stay stable when you stop and shoot.</li><li><b>Conditioning:</b> Replace the long HIIT intervals with stage-length efforts: about 15-40 seconds hard with 1-2 minutes rest, repeated several times. Keep the Zone 2 rides for recovery.</li><li><b>Weight loss:</b> Keep going at a gentler pace (about 1 lb a week), so you don&#x27;t lose power going into the season.</li><li><b>Around matches:</b> In Weeks 19-24, train lighter the week of a major and skip heavy leg work 2-3 days before it.</li></ol>';
+const ATH_REM = `<div class="athrem" role="note"><b>Run Athletics Block for Weeks 13-24</b><button class="btn" data-w="-3">See the plan</button></div>`;
 function renderDay0(){
   memo.clear();
+  if (ui.week === -3) { $("day").innerHTML = ATH_PAGE; return; }
   if (ui.week === 0) return renderStart();
   if (ui.week === -1) return renderBody();
   if (ui.week === -2) return renderWarm();
@@ -1544,7 +1552,7 @@ function status(t, warn){ if (t === "Saved on this phone only" || t === "Saved o
 document.addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.dataset.blk) { ui.blk = +b.dataset.blk; ui.week = (ui.blk - 1) * BL + 1; queueSave(); renderNav(); renderDay(); window.scrollTo(0, 0); return; }
-  if (b.dataset.w) { ui.week = +b.dataset.w; if (ui.week > 0) ui.blk = Math.ceil(ui.week / BL); resetTimer(); queueSave(); renderNav(); renderDay(); window.scrollTo(0, 0); return; }
+  if (b.dataset.w) { ui.week = +b.dataset.w; if (ui.week > 0) ui.blk = Math.ceil(ui.week / BL); else if (ui.week === -3) ui.blk = 2; resetTimer(); queueSave(); renderNav(); renderDay(); window.scrollTo(0, 0); return; }
   if (b.dataset.d) { ui.day = +b.dataset.d; resetTimer(); queueSave(); renderNav(); renderDay(); window.scrollTo(0, 0); return; }
   if (b.dataset.wdel) { const [date, i] = b.dataset.wdel.split("|"), a = wget(date); a.splice(+i, 1); wput(date, a); renderDay(); return; }
   if (b.dataset.snrm) {
