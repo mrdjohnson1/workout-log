@@ -162,9 +162,21 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
     </details>
     <details><summary>Holidays (gym closed)</summary>
       <p>Weekday holidays are days off you can mark done: Thanksgiving 2026 (warm-up week), Christmas Day 2026 (Week 4, Friday), New Year's Day 2027 (Week 5, Friday) and Thanksgiving 2027 (Week 52, Thursday). Christmas Day 2027 and New Year's Day 2028 fall on Saturdays, so those weeks don't change.</p>
-      <p>In a holiday week, Shoulders and Arms are combined into one session (one dead hang and one cardio at the end), and the other workouts keep the week's order on the open weekdays. Both versions use about half of each day: Seated DB Shoulder Press, DB Lateral Raise, Reverse Pec Deck, the A and B arm supersets, D1 Hammer Curl and Barbell Plate Pinch.</p>
+      <p>In a holiday week, the missed workout joins its partner day at about half of each: Lower B joins Lower A on Tuesday in Weeks 4 and 5, and Upper B joins Upper A on Monday in Week 52 (Thanksgiving). The partner day keeps its own cardio, so HIIT never lands on a leg day.</p>
     </details>
-    <details><summary>Week 4 volume trim</summary>
+    <details><summary>Upper/Lower split (Weeks 4-12 and 25-60)</summary>
+      <p>Built on your trainer's model: power first, then a compound lift, then isolation work, with 3 or 4 exercises per muscle twice a week. Weeks 13-24 (Athletics block) keep the 5-day split described in the next section.</p>
+      <p><b>Mon, Upper A:</b> Push Press 4 x 3-5 (power), barbell press, Machine Chest Press, Assisted Dips; Lat Pulldown, Chest-Supported Row, Straight-Arm Pulldown; Seated DB Shoulder Press, DB Lateral Raise, Face Pull. HIIT cardio.</p>
+      <p><b>Tue, Lower A:</b> sled March-to-Sprint and Lateral Sled Drag (from Week 5), Hack Squat, Hip Thrust Machine and Assisted Bulgarian Split Squat (from Week 5; DB Step-Up in Week 4), Lying Leg Curl, Smith Calf Raise, then Cable Crunch, Plank, Cable Wood Chopper. Easy walk.</p>
+      <p><b>Wed, Power + Arms:</b> Power Clean 5 x 5, then A1/A2 EZ-Bar Curl and Rope Pushdown, D1/D2 Hammer Curl and Single-Arm Pushdown, EZ-Bar Reverse Curl, wrist curls, Plate Pinch, Fireman's Carry. HIIT cardio.</p>
+      <p><b>Thu, Upper B:</b> Speed Bench 6 x 3 at about 50-60% of your flat bench (power), barbell press (next angle), HS Iso-Lateral Wide Chest, Pec Deck; Assisted Pull-ups, Seated Cable Row, One-Arm DB Row; HS Iso-Lateral Shoulder Press, Cable Lateral Raise, DB Shoulder Shrug; then B1/B2 Incline DB Curl and Overhead Triceps Ext. HIIT cardio.</p>
+      <p><b>Fri, Lower B:</b> harness Sled Sprint and Unloaded Sprint (from Week 5), Trap Bar Deadlift, Leg Press, Assisted Lateral Lunge (from Week 5), Leg Extension, Back Extension, Seated Calf Raise, then Hanging Knee Raise and DB Side Bend. Easy walk.</p>
+      <p>Every day now starts with power: Push Press or Speed Bench on upper days, sled and sprints on lower days (from Week 5), Power Clean on Wednesday. In the HIIT version the upper-day power move is 3 quick sets at full weight before the barbell EMOM.</p>
+      <p>The barbell press rotates through Flat, Incline and Decline across the two upper days (Week 4: Flat then Incline; Week 5: Decline then Flat; and so on). HIIT cardio stays at 3 a week and never lands on a leg day.</p>
+      <p>Targets now build from the last week a lift was on your plan, so lifts that move around (like the barbell angles) still progress correctly. A swap is never offered if that exercise is already on the plan that week.</p>
+      <p><b>Holidays:</b> the missed day joins its partner day at about half of each (Lower B with Lower A, Upper B with Upper A, Power + Arms with Upper B). The HIIT version follows the same layout as circuits, without sled work.</p>
+    </details>
+    <details><summary>Weeks 13-24: trimmed 5-day split</summary>
       <p>From Week 4 (Lift version), each day drops near-duplicate exercises so sessions are shorter and recovery is better during the cut. Dropped exercises stay in the swap dropdown of a related exercise from Week 4 on.</p>
       <p><b>Shoulders:</b> Seated DB Shoulder Press 4, DB Lateral Raise 4, Cable Lateral Raise 3, DB Shoulder Shrug 3, Reverse Pec Deck 4, lateral raise finisher 2. Swaps: Machine Shoulder Press and DB Arnold Press (for the Seated DB Press), DB Front Raise and Upright Row (for Cable Lateral Raise), Cable Rear-Delt Fly and Face Pull (for Reverse Pec Deck).</p>
       <p><b>Arms:</b> A1/A2 EZ-Bar Curl and Rope Pushdown, B1/B2 Incline DB Curl and Overhead Triceps Ext, D1 Hammer Curl 3 (dumbbells), EZ-Bar Reverse Curl 3, E1/E2 Wrist Curls 2 each, Plate Pinch 3, Fireman's Carry 3. Swaps: hammer curl bar and Swiss bar (for D1), Single-Arm Cable Pushdown (for A2), Assisted Chin-ups (for A1), Assisted Dips (for B2). The pump finisher is gone.</p>
@@ -275,7 +287,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 66. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 68. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -616,6 +628,100 @@ H.weeks.forEach((wk, i) => { const w = i + 1; if (w < 3) return;
     }
     wk[di] = {...d, items: it}; }); });
 const HOL_HALF = new Set(["Seated DB Shoulder Press", "DB Lateral Raise", "Reverse Pec Deck", "A1. EZ-Bar Curl", "A2. Rope Pushdown", "B1. Incline DB Curl", "B2. Overhead Cable Triceps Ext", "D1. Hammer Curl", "Barbell Plate Pinch"]);
+/* v67: Upper/Lower split for Weeks 4-12 and 25-60 (trainer model: power first, compound then isolation,
+   3-4 exercises per muscle twice a week). Weeks 1-3 and 13-24 keep their own layout. */
+const NEWW = w => (w >= 4 && w <= 12) || w >= 25;
+const BBP = ["Flat Barbell Press", "Incline Barbell Press", "Decline Barbell Press"];
+const bbp = (w, slot) => BBP[(2 * (w - 4) + slot) % 3];
+[["HS Iso-Lateral Wide Chest", 5, true], ["HS Iso-Lateral Shoulder Press", 5, true], ["Seated Calf Raise", 5, false], ["Push Press", 5, true], ["Speed Bench (flat barbell)", 0, false]].forEach(([name, inc, dp]) => {
+  if (!prog[name]) { const p = {name, back: 1, inc, dp}; P.progression.push(p); prog[name] = p; } });
+const PWR_NOTE = {"Push Press": "Dip and drive with your legs, then press overhead fast. End each set before the reps slow down.",
+  "Speed Bench (flat barbell)": "About 50-60% of your Flat Barbell Press. Every rep as fast as possible; keep this weight while the bar stays fast."};
+const UL_NAMES = {"UPPER A": "Upper A", "LOWER A": "Lower A", "POWER + ARMS": "Power + Arms", "UPPER B": "Upper B", "LOWER B": "Lower B", "UPPER A + B": "Upper A + B", "LOWER A + B": "Lower A + B"};
+function ulLift(w){
+  const L = (name, target) => ({name, target, kind: "lift"}), sled = w >= 5;
+  return {
+    "UPPER A": [L("Push Press", "4 x 3-5"), L(bbp(w, 0), "4 x 6-10"), L("Machine Chest Press", "3 x 8-12"), L("Assisted Dips (chest lean)", "3 x 8-12"),
+      L("Lat Pulldown", "4 x 8-12"), L("Chest-Supported Row", "4 x 8-12"), L("Straight-Arm Pulldown", "3 x 12-15"),
+      L("Seated DB Shoulder Press", "4 x 8-12"), L("DB Lateral Raise", "3 x 12-15"), L("Face Pull", "3 x 12-15")],
+    "LOWER A": [...(sled ? [L("Sled March-to-Sprint (push)", "4 x 15 yd"), L("Lateral Sled Drag", "3 x 10 yd each way")] : []),
+      L("Hack Squat", "4 x 8-12"), ...(sled ? [L("Hip Thrust Machine", "3 x 8-12"), L("Assisted Bulgarian Split Squat", "3 x 8-10 each leg")] : [L("DB Step-Up", "3 x 10 each leg")]),
+      L("Lying Leg Curl", "4 x 12-15"), L("Smith Machine Standing Calf Raise", "4 x 12-20"),
+      L("Cable Crunch", "3 x 15-20"), L("Plank", "3 x 45-60 sec"), L("Cable Wood Chopper", "3 x 12-15 each side")],
+    "POWER + ARMS": [L("Power Clean", "5 x 5"), L("A1. EZ-Bar Curl", "4 x 8-12"), L("A2. Rope Pushdown", "4 x 10-15"),
+      L("D1. Hammer Curl", "3 x 12-15"), L("D2. Single-Arm Cable Pushdown", "3 x 12-15"), L("EZ-Bar Reverse Curl", "3 x 10-12"),
+      L("E1. DB Wrist Curl (pronated)", "2 x 15-20"), L("E2. DB Wrist Curl (supinated)", "2 x 15-20"),
+      L("Barbell Plate Pinch", "3 x 30 sec"), L("Fireman's Carry (DB or Kettlebell)", "3 x 40 yards")],
+    "UPPER B": [L("Speed Bench (flat barbell)", "6 x 3"), L(bbp(w, 1), "4 x 6-10"), L("HS Iso-Lateral Wide Chest", "3 x 8-12"), L("Pec Deck", "3 x 12-15"),
+      L("Assisted Pull-ups", "3 x 6-10"), L("Seated Cable Row", "4 x 8-12"), L("One-Arm DB Row", "3 x 8-12 each arm"),
+      L("HS Iso-Lateral Shoulder Press", "3 x 8-12"), L("Cable Lateral Raise", "3 x 12-15"), L("DB Shoulder Shrug", "3 x 12-15"),
+      L("B1. Incline DB Curl", "3 x 10-12"), L("B2. Overhead Cable Triceps Ext", "3 x 10-15")],
+    "LOWER B": [...(sled ? [L("Sled Sprint (harness drag)", "4 x 10 yd"), L("Unloaded Sprint", "3 x 10 yd")] : []),
+      L("Trap Bar Deadlift", "4 x 8-12"), L("Leg Press", "4 x 10-15"), ...(sled ? [L("Assisted Lateral Lunge", "3 x 8-10 each side")] : []),
+      L("Leg Extension", "3 x 12-15"), L("Back Extension", "3 x 12-15"), L("Seated Calf Raise", "4 x 12-20"),
+      L("Hanging Knee Raise", "3 x 10-15"), L("DB Side Bend", "3 x 15-20 each side")]
+  };
+}
+function ulHiit(w){
+  const HC = "40s work / 20s rest x 3 rounds, 90s between rounds", HA = "30s work / 15s rest x 2 rounds", wk5 = w >= 5;
+  const op = (name, target, pres, note = "Heavy: keep adding weight here") => ({name, target, block: "Strength opener", pres, kind: "lift", note});
+  const c = (name, target, block = "Circuit", note) => ({name, target, block, pres: HC, kind: "lift", ...(note ? {note} : {})});
+  const lc = (name, target, note) => c(name, target, "Leg circuit", note);
+  const ab = (name, target) => ({name, target, block: "Abs finisher", pres: HA, kind: "lift"});
+  const pw = name => ({name, target: "3 per set", block: "Power", pres: "3 sets, about 90 sec rest, full weight", kind: "lift", note: PWR_NOTE[name]});
+  return {
+    "UPPER A": [pw("Push Press"), op(bbp(w, 0), "4-5 per minute", "EMOM 8 min"), c("Machine Chest Press", "12-14"), c("Assisted Dips (chest lean)", "10-12"),
+      c("Lat Pulldown", "10-12"), c("Chest-Supported Row", "10-12"), c("Straight-Arm Pulldown", "12-14"),
+      c("Seated DB Shoulder Press", "10-12"), c("DB Lateral Raise", "14-16"), c("Face Pull", "10-12")],
+    "LOWER A": [op("Hack Squat", "6-8 per minute", "EMOM 8 min"),
+      ...(wk5 ? [lc("Hip Thrust Machine", "12-14"), lc("Assisted Bulgarian Split Squat", "6-7 per leg", NEWX["Assisted Bulgarian Split Squat"])] : [lc("DB Step-Up", "6-7 per leg")]),
+      lc("Lying Leg Curl", "14-16"), lc("Smith Machine Standing Calf Raise", "14-16"),
+      ab("Cable Crunch", "12-15"), ab("Plank", "Hold 30s"), ab("Cable Wood Chopper", "6-8 per side")],
+    "POWER + ARMS": [op("Power Clean", "3 per minute", "EMOM 10 min", "Crisp technique, never to fatigue"), c("A1. EZ-Bar Curl", "14-16"), c("A2. Rope Pushdown", "14-16"),
+      c("D1. Hammer Curl", "14-16"), c("D2. Single-Arm Cable Pushdown", "14-16"), c("EZ-Bar Reverse Curl", "12-14", "Circuit", NEWX["EZ-Bar Reverse Curl"]),
+      c("E1. DB Wrist Curl (pronated)", "15-20", "Circuit", "Round 1 palms down, rounds 2 and 3 palms up (E2), same weight"),
+      c("Barbell Plate Pinch", "hold 30 sec"), c("Fireman's Carry (DB or Kettlebell)", "40 yards")],
+    "UPPER B": [pw("Speed Bench (flat barbell)"), op(bbp(w, 1), "4-5 per minute", "EMOM 8 min"), c("HS Iso-Lateral Wide Chest", "12-14"), c("Pec Deck", "14-16"),
+      c("Assisted Pull-ups", "8-10"), c("Seated Cable Row", "10-12"), c("One-Arm DB Row", "10-12 each arm"),
+      c("HS Iso-Lateral Shoulder Press", "10-12"), c("Cable Lateral Raise", "14-16"), c("DB Shoulder Shrug", "14-16"),
+      c("B1. Incline DB Curl", "14-16"), c("B2. Overhead Cable Triceps Ext", "14-16")],
+    "LOWER B": [op("Trap Bar Deadlift", "4-5 per minute", "EMOM 8 min"), lc("Leg Press", "14-16"),
+      ...(wk5 ? [lc("Assisted Lateral Lunge", "6-7 per side", NEWX["Assisted Lateral Lunge"])] : []),
+      lc("Leg Extension", "14-16"), lc("Back Extension", "10-12"), lc("Seated Calf Raise", "14-16"),
+      ab("Hanging Knee Raise", "10-12"), ab("DB Side Bend", "8-10 per side")]
+  };
+}
+const UL_ORDER = ["UPPER A", "LOWER A", "POWER + ARMS", "UPPER B", "LOWER B"], UL_HIIT = new Set(["UPPER A", "POWER + ARMS", "UPPER B"]);
+for (let w = 1; w <= 60; w++) { if (!NEWW(w)) continue;
+  const oldP = P.weeks[w - 1], oldH = H.weeks[w - 1], fl = (wk, f) => wk.flatMap(d => d.items).find(f);
+  const hiP = fl(oldP, x => x.kind === "hiit"), hiH = fl(oldH, x => x.kind === "hiit") || hiP;
+  const walkP = fl(oldP, x => x.name === "Easy Walk") || {name: "Easy Walk", target: "10-15 min", kind: "cardio"};
+  const walkH = fl(oldH, x => x.name === "Easy Walk") || {name: "Easy Walk", target: "", block: "Cardio", pres: "10-15 min", kind: "cardio"};
+  const lift = ulLift(w), hi = ulHiit(w), DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
+  P.weeks[w - 1] = UL_ORDER.map((wo, i) => ({day: DAYS[i], workout: wo, note: null, items: [{name: "Dead Hang", target: `2 x ${hangSec(w)} sec`, kind: "lift"}, ...lift[wo], UL_HIIT.has(wo) ? hiP : walkP]}));
+  H.weeks[w - 1] = UL_ORDER.map((wo, i) => ({day: DAYS[i], workout: wo, note: null, items: [
+    {name: "General warm-up", target: "", block: "Warm-up", pres: "5 min easy cardio + 2 light sets of the opener", kind: "cardio"},
+    {name: "Dead Hang", target: `${hangSec(w)} sec`, block: "Dead hang", pres: "2 holds, 60s rest", kind: "lift"},
+    ...hi[wo], UL_HIIT.has(wo) ? hiH : walkH]}));
+}
+/* Holiday in a new-split week: that day's workout joins its partner day (Upper A <-> Upper B, Lower A <-> Lower B,
+   Power + Arms -> Upper B) at about half of each. The partner day keeps its own cardio, so HIIT never lands on a leg day. */
+const UL_HALF = {"UPPER A": ["Lat Pulldown", "Chest-Supported Row", "Seated DB Shoulder Press", "DB Lateral Raise"],
+  "UPPER B": ["HS Iso-Lateral Wide Chest", "Assisted Pull-ups", "B1. Incline DB Curl", "B2. Overhead Cable Triceps Ext"],
+  "LOWER A": ["Sled March-to-Sprint (push)", "Hack Squat", "Hip Thrust Machine", "Assisted Bulgarian Split Squat", "DB Step-Up"],
+  "LOWER B": ["Trap Bar Deadlift", "Assisted Lateral Lunge", "Leg Extension"],
+  "POWER + ARMS": ["Power Clean", "A1. EZ-Bar Curl", "A2. Rope Pushdown", "Barbell Plate Pinch"]};
+const UL_PART = {"UPPER A": "UPPER B", "UPPER B": "UPPER A", "LOWER A": "LOWER B", "LOWER B": "LOWER A", "POWER + ARMS": "UPPER B"};
+function ulHolidayWeek(days, hd, name, hiit){
+  const hol = days[hd], pi = days.findIndex(d => d.workout === UL_PART[hol.workout]), par = days[pi];
+  const keepA = x => x.kind !== "lift" || x.name === "Dead Hang" || BBP.includes(x.name) || !!PWR_NOTE[x.name] || UL_HALF[par.workout].includes(x.name);
+  const add = hol.items.filter(x => x.kind === "lift" && UL_HALF[hol.workout].includes(x.name))
+    .map(x => hiit ? {...x, block: "Second circuit", pres: "40s work / 20s rest x 3 rounds, 90s between rounds", target: x.block === "Strength opener" ? "8-10" : x.target} : x);
+  const pItems = par.items.filter(keepA), at = pItems.findIndex(x => x.kind === "hiit" || x.kind === "cardio" && x.block !== "Warm-up" && x.name !== "General warm-up");
+  const items = at < 0 ? [...pItems, ...add] : [...pItems.slice(0, at), ...add, ...pItems.slice(at)];
+  const wo = /UPPER/.test(par.workout) && /UPPER/.test(hol.workout) ? "UPPER A + B" : /LOWER/.test(par.workout) ? "LOWER A + B" : par.workout;
+  return days.map((d, i) => i === hd ? {day: d.day, workout: "HOLIDAY", holiday: name, off: true, items: []} : i === pi ? {...par, workout: wo, items} : d);
+}
 const HOLI = [["2026-12-25", "Christmas Day"], ["2027-01-01", "New Year's Day"], ["2027-11-25", "Thanksgiving"], ["2027-12-25", "Christmas Day"], ["2028-01-01", "New Year's Day"]].map(([iso, name]) => { const [y, m, dd] = iso.split("-").map(Number), n = Math.round((new Date(y, m - 1, dd) - new Date(2026, 10, 30)) / 864e5); return {w: Math.floor(n / 7) + 1, d: n % 7, name}; })
   .filter(h => h.w >= 1 && h.w <= 60 && h.d < 5);
 function holidayWeek(days, hd, name, hiit, half){
@@ -627,7 +733,7 @@ function holidayWeek(days, hd, name, hiit, half){
   const seq = []; days.forEach((x, i) => { if (i === Math.min(si, ai)) seq.push(comb); else if (i !== si && i !== ai) seq.push(x); });
   let j = 0; return days.map((x, i) => i === hd ? {day: x.day, workout: "HOLIDAY", holiday: name, off: true, items: []} : {...seq[j++], day: x.day});
 }
-HOLI.forEach(h => { P.weeks[h.w - 1] = holidayWeek(P.weeks[h.w - 1], h.d, h.name, false, h.w >= 4); H.weeks[h.w - 1] = holidayWeek(H.weeks[h.w - 1], h.d, h.name, true, h.w >= 4); });
+HOLI.forEach(h => { if (NEWW(h.w)) { P.weeks[h.w - 1] = ulHolidayWeek(P.weeks[h.w - 1], h.d, h.name, false); H.weeks[h.w - 1] = ulHolidayWeek(H.weeks[h.w - 1], h.d, h.name, true); return; } P.weeks[h.w - 1] = holidayWeek(P.weeks[h.w - 1], h.d, h.name, false, h.w >= 4); H.weeks[h.w - 1] = holidayWeek(H.weeks[h.w - 1], h.d, h.name, true, h.w >= 4); });
 const offKey = (w, d) => `off|${w}|${d}`;
 const offCard = (k, name) => { const dn = (logs[k] || {}).d; return `<article class="ex${dn ? " done" : ""}" data-k="${k}"><div class="r1"><h3>${esc(name)}: gym closed</h3><span>Day off</span></div><div class="r2"><p class="hint" style="margin:0;flex:1;align-self:center">Tap the check to mark the day done.</p><button class="chk" data-f="d" aria-label="Mark day off done">✓</button></div></article>`; };
 const NW = 60, BL = 12, START = new Date(2026, 10, 30);
@@ -959,11 +1065,23 @@ const MINWB = {};
  ["Assisted Bulgarian Split Squat", [["DB Step-Up", "3 x 10 each leg", 5, true]]],
  ["Assisted Lateral Lunge", [["Hip Abduction Machine", "3 x 12-15", 5, true], ["Hip Adduction Machine", "3 x 12-15", 5, true]]]
 ].forEach(([b, l]) => { SWAPS[b] = (SWAPS[b] || []).concat(l.filter(a => !(SWAPS[b] || []).some(q => q[0] === a[0]))); l.forEach(a => { MINWB[b + "|" + a[0]] = 4; }); });
+[["Machine Chest Press", [["Flat DB Press", "3 x 8-12", 5, true], ["Incline DB Press", "3 x 8-12", 5, true], ["Cable Fly", "3 x 12-15", 2.5, false]]],
+ ["HS Iso-Lateral Wide Chest", [["Flat DB Press", "3 x 8-12", 5, true], ["Incline DB Press", "3 x 8-12", 5, true], ["HS MTS Iso-Lateral Chest Press", "3 x 10-15", 10, true], ["Machine Chest Press", "3 x 8-12", 2.5, false]]],
+ ["Pec Deck", [["Cable Fly", "3 x 12-15", 2.5, false]]],
+ ["Face Pull", [["Reverse Pec Deck", "3 x 12-15", 2.5, false], ["Cable Rear-Delt Fly", "3 x 12-15", 2.5, false]]],
+ ["One-Arm DB Row", [["Machine High Row", "3 x 10-15", 2.5, false]]],
+ ["Seated Cable Row", [["HS Iso-Lateral Row", "4 x 8-12", 10, true], ["HS Iso-Lateral Low Row", "4 x 8-12", 10, true]]],
+ ["HS Iso-Lateral Shoulder Press", [["Machine Shoulder Press", "3 x 8-12", 2.5, false], ["DB Arnold Press", "3 x 8-12", 5, true]]],
+ ["Seated Calf Raise", [["Standing DB One-Leg Calf Raise", "3 x 12-15", 5, true]]],
+ ["Assisted Pull-ups", [["C1. Assisted Chin-ups", "3 x 6-10", -5, true]]],
+ ["D2. Single-Arm Cable Pushdown", [["A2. Rope Pushdown", "3 x 12-15", 2.5, false]]]
+].forEach(([b, l]) => { SWAPS[b] = (SWAPS[b] || []).concat(l.filter(a => !(SWAPS[b] || []).some(q => q[0] === a[0]))); l.forEach(a => { MINWB[b + "|" + a[0]] = 4; }); });
+const _inWk = new Map(); const inWk = (w, n) => { if (!(w >= 1 && w <= P.weeks.length)) return false; let st = _inWk.get(w); if (!st) { st = new Set(P.weeks[w - 1].flatMap(d => d.items.map(x => x.name))); _inWk.set(w, st); } return st.has(n); };
 const swMin = (b, n) => Math.max(MINW[n] || 0, MINWB[b + "|" + n] || 0);
 const ALT = {}; Object.values(SWAPS).forEach(l => l.forEach(([n, reps, inc, dp, noT]) => { if (!ALT[n]) ALT[n] = {reps, inc, dp, noT}; }));
 const swapKey = (w, n) => `${w}|SWAP|${n}`;
 function swapIt(w, it){
-  const a0 = SWAPS[it.name] && (logs[swapKey(w, it.name)] || {}).a, a = a0 && !(swMin(it.name, a0) > w) ? a0 : "";
+  const a0 = SWAPS[it.name] && (logs[swapKey(w, it.name)] || {}).a, a = a0 && !(swMin(it.name, a0) > w) && !inWk(w, a0) ? a0 : "";
   return a && ALT[a] ? {...it, name: a, orig: it.name, target: it.block ? it.target : ALT[a].reps} : it;
 }
 function altTarget(w, name){
@@ -1045,7 +1163,7 @@ const puLevel = e => `<label><small>Level</small><select data-f="w" aria-label="
 const SWAPMSG = {"Hack Squat": "No hack squat machine? Swap it:", "Pec Deck": "No pec deck machine? Swap it:", "Trap Bar Deadlift": "No trap bar? Swap it:", "Back Extension": "Swap it:", "Reverse Pec Deck": "No reverse pec deck? Swap it:", "Smith Machine Standing Calf Raise": "No Smith Machine? Swap it:", "Machine High Row": "No high row machine? Swap it:", "Assisted Dips (chest lean)": "Shoulder limiting your range of motion? Swap it:", "C2. Assisted Dips": "Shoulder limiting your range of motion? Swap it:", "Assisted Push-ups (Smith Machine)": "Which rack?"};
 function swapSel(w, base, tgt){
   const cur = (logs[swapKey(w, base)] || {}).a || "";
-  return `<label style="display:block;margin:4px 0 8px"><small style="color:var(--mute)">${SWAPMSG[base] || "Swap it:"}</small><select data-swap="${swapKey(w, base)}" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 8px;margin-top:4px"><option value="">${base}${isPU(base) ? "" : " (as planned)"}${tgt ? ` (${tgt})` : ""}</option>${SWAPS[base].filter(([n]) => !(swMin(base, n) > w)).map(([n, reps]) => `<option value="${n}"${cur === n ? " selected" : ""}>${n} (${tgt || reps})</option>`).join("")}</select></label>`;
+  return `<label style="display:block;margin:4px 0 8px"><small style="color:var(--mute)">${SWAPMSG[base] || "Swap it:"}</small><select data-swap="${swapKey(w, base)}" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 8px;margin-top:4px"><option value="">${base}${isPU(base) ? "" : " (as planned)"}${tgt ? ` (${tgt})` : ""}</option>${SWAPS[base].filter(([n]) => !(swMin(base, n) > w) && !inWk(w, n)).map(([n, reps]) => `<option value="${n}"${cur === n ? " selected" : ""}>${n} (${tgt || reps})</option>`).join("")}</select></label>`;
 }
 const ellMode = (w, d) => (logs[`${w}|${d}|ELL`] || {}).m || (logs["cfg|ell"] || {}).w || "ri";
 function ellResOnly(it){
@@ -1060,12 +1178,12 @@ function ellSel(w, d){
 const BWX = new Set(["Plank", "Reverse Crunch", "Hanging Knee Raise", "Dead Hang"]), isBW = n => BWX.has(n);
 const bwBox = `<label><small>Weight</small><div style="height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;font:600 15px Inter,sans-serif;color:var(--mute)">Body Weight</div></label>`;
 let _prim = null; const PRIM = () => _prim || (_prim = new Set(P.weeks.flatMap(wk => wk.flatMap(d => d.items.filter(x => x.kind === "lift").map(x => x.name)))));
-const HMIN4 = {"CHEST": 31, "BACK": 36, "BACK + ABS": 36, "LEGS": 34, "LEGS + ABS": 34, "SHOULDERS": 30, "ARMS": 35, "SHOULDERS + ARMS": 40};
+const HMIN4 = {"UPPER A": 44, "LOWER A": 33, "POWER + ARMS": 40, "UPPER B": 50, "LOWER B": 34, "UPPER A + B": 44, "LOWER A + B": 35, "CHEST": 31, "BACK": 36, "BACK + ABS": 36, "LEGS": 34, "LEGS + ABS": 34, "SHOULDERS": 30, "ARMS": 35, "SHOULDERS + ARMS": 40};
 const HMIN = {"CHEST": 34, "BACK": 36, "BACK + ABS": 45, "LEGS": 34, "LEGS + ABS": 43, "SHOULDERS": 31, "ARMS": 35, "SHOULDERS + ARMS": "60+"};
 const isHiit = (w, d) => (logs[`${w}|${d}|MODE`] || {}).m === "hiit";
 const pct = () => { const v = +(logs["cfg|pct"] || {}).w; return v >= 30 && v <= 100 ? v : 65; };
 const dayItems = (w, d) => { const a = (isHiit(w, d) ? H : P).weeks[w - 1][d].items.map(x => swapIt(w, x)), x = extraItem(w, d); return x ? [...a, x] : a; };
-const isOpener = it => it.block === "Strength opener";
+const isOpener = it => it.block === "Strength opener" || it.block === "Power";
 const XNAME = "Extra Incline Walk";
 let planCache = {sig: null};
 function trendOf(l4){
@@ -1191,8 +1309,8 @@ function hiitTarget(w, name){
   return Math.max(step, Math.round(m * pct() / 100 / step) * step);
 }
 const SHORT = {MONDAY:"Mon",TUESDAY:"Tue",WEDNESDAY:"Wed",THURSDAY:"Thu",FRIDAY:"Fri"};
-const SHORTW = {"CHEST":"Chest","BACK":"Back","BACK + ABS":"Back+Abs","LEGS":"Legs","LEGS + ABS":"Legs+Abs","SHOULDERS":"Shldr","ARMS":"Arms","SHOULDERS + ARMS":"Sh+Arms","HOLIDAY":"Off"};
-const NICE = w => w === "LEGS + ABS" ? "Legs + Abs" : w === "BACK + ABS" ? "Back + Abs" : w === "SHOULDERS + ARMS" ? "Shoulders + Arms" : w[0] + w.slice(1).toLowerCase();
+const SHORTW = {"UPPER A":"Upper A","LOWER A":"Lower A","POWER + ARMS":"Pwr+Arms","UPPER B":"Upper B","LOWER B":"Lower B","UPPER A + B":"Upper A+B","LOWER A + B":"Lower A+B","CHEST":"Chest","BACK":"Back","BACK + ABS":"Back+Abs","LEGS":"Legs","LEGS + ABS":"Legs+Abs","SHOULDERS":"Shldr","ARMS":"Arms","SHOULDERS + ARMS":"Sh+Arms","HOLIDAY":"Off"};
+const NICE = w => UL_NAMES[w] ? UL_NAMES[w] : w === "LEGS + ABS" ? "Legs + Abs" : w === "BACK + ABS" ? "Back + Abs" : w === "SHOULDERS + ARMS" ? "Shoulders + Arms" : w[0] + w.slice(1).toLowerCase();
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const fmt = n => (Math.round(n * 10) / 10).toString();
 const topReps = t => { const m = /(\d+)\D*$/.exec(t || ""); return m ? +m[1] : 0; };
@@ -1214,9 +1332,10 @@ function target(w, name){
   const ov = +(logs[`${w}|${name}`] || {}).t;
   if (ov > 0) { memo.set(ck, ov); return ov; }
   let out = null; const p = prog[name];
-  if (p && w - p.back < 1) { const st = +(logs[`start|${name}`] || {}).w; out = st > 0 ? st : null; }
+  const s0 = p ? prevW(w, name) : 0;
+  if (p && s0 < 1) { const st = +(logs[`start|${name}`] || {}).w; out = st > 0 ? st : null; }
   else if (p && w > 1) {
-    const s = w - p.back, e = logs[`${s}|${name}`] || {}, sd = dayOf(s, name);
+    const s = s0, e = logs[`${s}|${name}`] || {}, sd = dayOf(s, name);
     if (SWAPS[name] && (logs[swapKey(s, name)] || {}).a) { out = target(s, name); memo.set(ck, out); return out; }
     if (e.s && !(+e.w > 0)) { out = target(s, name); memo.set(ck, out); return out; }
     if (sd < 0 && !(+e.w > 0)) { out = target(s, name); memo.set(ck, out); return out; }
@@ -1236,9 +1355,10 @@ function findTarget(w, name){
   for (const d of P.weeks[w - 1]) for (const it of d.items) if (it.name === name) return it.target;
   return "";
 }
+function prevW(w, name){ let s = w - 1; while (s >= 1 && dayOf(s, name) < 0 && !(+(logs[`${s}|${name}`] || {}).w > 0)) s--; return s; }
 function lastTime(w, name){
-  const p = prog[name]; if (!p || w - p.back < 1) return null;
-  const e = logs[`${w - p.back}|${name}`]; return e && (+e.w || +e.r) ? e : null;
+  const p = prog[name], s = p ? prevW(w, name) : 0; if (!p || s < 1) return null;
+  const e = logs[`${s}|${name}`]; return e && (+e.w || +e.r) ? e : null;
 }
 
 const $ = id => document.getElementById(id);
@@ -1277,9 +1397,9 @@ const dfSlug = n => n.replace(/[^A-Za-z0-9]+/g, "-");
 function dfType(w, d){
   if (d >= 5) return "mix";
   const x = P.weeks[w - 1][d]; if (!x || x.off) return "mix";
-  return /LEGS/.test(x.workout) ? "legs" : /ARMS/.test(x.workout) ? "arms" : "move";
+  return /LEGS|LOWER/.test(x.workout) ? "legs" : /ARMS/.test(x.workout) ? "arms" : "move";
 }
-function dfAfterLegs(w, d){ if (d === 0 || d >= 6) return false; const p = P.weeks[w - 1][d - 1]; return !!(p && !p.off && /LEGS/.test(p.workout)); }
+function dfAfterLegs(w, d){ if (d === 0 || d >= 6) return false; const p = P.weeks[w - 1][d - 1]; return !!(p && !p.off && /LEGS|LOWER/.test(p.workout)); }
 const dfDone1 = k => { const e = logs[k] || {}; return !!(e.d || e.s); };
 function dfGroup(w, d){
   const dn = dfDayN(w, d);
@@ -1389,15 +1509,16 @@ function cardBody(w, di, it){
   const p = prog[it.name], t = target(w, it.name), lt = lastTime(w, it.name), top = topReps(it.target);
   const ovr = +e.t > 0; let hint = "";
   if (p) {
-    const first = w - p.back < 1;
+    const first = prevW(w, it.name) < 1;
     if (first) hint = t && !ovr ? "Starting weight" : (t ? "" : "Set a starting weight on the Start screen");
     if (p.dp && isAssist(it.name)) hint += `${hint ? ". " : ""}Assist weight: less is harder. Hit <b>${top}</b> reps on every set and the next target drops 5 lb${t === 0 ? ". At 0 you're doing full body weight" : ""}`;
     else if (p.dp) hint += `${hint ? ". " : ""}Double progression: hit <b>${top}</b> reps on every set to move up ${Math.abs(p.inc) || 5} lb`;
     else if (ovr) hint += "Your target. Tap Reset for automatic";
-    else if (t && !first) hint += `+${p.inc} lb from last time`;
+    else if (t && !first) hint += p.inc ? `+${p.inc} lb from last time` : "Same weight as last time";
     if (lt) hint += ` · Last: <b>${lt.w ? fmt(+lt.w) + " lb" : "-"}${lt.r ? " x " + lt.r : ""}</b>`;
   } else hint = NEWX[it.name] && !prog[it.name] ? NEWX[it.name] : SLED[it.name] ? sledHint(w, it.name) : isSmith(it.name) ? SMITH_HINT : "No target weight for this one. Log reps or notes.";
   if (it.name === "Barbell Plate Pinch") hint = "Always 45 lb total (two plates, smooth side out). Log the seconds held.";
+  if (PWR_NOTE[it.name]) hint += ` · ${PWR_NOTE[it.name]}`;
   return `<article class="ex${dn}" data-k="${kk}"><div class="r1"><h3>${esc(it.name)}</h3><span>${esc(it.target)}</span></div>
   <div class="r2">${isPU(it.name) ? `<label class="big"><small>Target</small><div class="tin" style="height:48px;display:flex;align-items:center;justify-content:center;font:600 15px Inter,sans-serif">Body Weight</div></label>` : ""}<label class="big"${isPU(it.name) || isBW(it.name) || SLED[it.name] ? ' style="display:none"' : ""}><small>Target${ovr ? ' · <button class="lnk" data-f="tr">Reset</button>' : ""}</small><input class="tin${ovr ? " ovr" : ""}" data-f="t" inputmode="decimal" value="${t ? fmt(t) : ""}" placeholder="${p ? "Set" : "-"}" aria-label="Target weight"></label>
   ${isBW(it.name) ? bwBox : isPU(it.name) ? puLevel(e) : `<label${it.name === "Unloaded Sprint" ? ' style="display:none"' : ""}><small>${isAssist(it.name) ? "Assist" : SLED[it.name] ? "Sled load" : "Weight"}</small><input data-f="w" inputmode="decimal" placeholder="${t ? fmt(t) : "lb"}" value="${esc(e.w)}"></label>`}
@@ -1409,7 +1530,7 @@ function cardBody(w, di, it){
 
 function hcard(w, di, it0){
   const it = swapIt(w, it0), swsel = it.kind === "lift" && !isOpener(it0) && SWAPS[it0.name] ? swapSel(w, it0.name, it0.target) : "";
-  if (it.kind === "lift" && isOpener(it)) return card(w, di, it0).replace("<div class=\"hint\">", `<div class="hint">Heavy: 100% of your Lift Log target. `);
+  if (it.kind === "lift" && isOpener(it)) return card(w, di, it0).replace("<div class=\"hint\">", `<div class="hint">${it.block === "Power" ? "Full Lift Log weight. " : "Heavy: 100% of your Lift Log target. "}`);
   const k = itemKey(w, di, it, true), e = logs[k] || {}, dn = e.d ? " done" : "", kk = esc(k);
   if (it.kind === "hiit") return hiitCard(it, kk, e, dn);
   if (it.kind === "cardio") return `<article class="ex${dn}" data-k="${kk}"><div class="r1"><h3>${esc(it.name)}</h3><span>${esc(it.target)}</span></div>${it.target ? "" : `<div class="hint" style="margin:0 0 8px">${esc(it.pres)}</div>`}
@@ -1428,9 +1549,9 @@ function hcard(w, di, it0){
 }
 
 function renderStart(){
-  const order = ["CHEST", "BACK", "BACK + ABS", "LEGS + ABS", "LEGS", "SHOULDERS", "ARMS"], g = {}, firstWk = {};
+  const order = ["CHEST", "BACK", "BACK + ABS", "LEGS + ABS", "LEGS", "SHOULDERS", "ARMS", "UPPER A", "UPPER B", "LOWER A", "LOWER B", "POWER + ARMS"], g = {}, firstWk = {};
   P.weeks.forEach((wk, wi) => wk.forEach(d => d.items.forEach(it => {
-    const gk = d.workout === "SHOULDERS + ARMS" ? "ARMS" : d.workout;
+    const gk = d.workout === "SHOULDERS + ARMS" ? "ARMS" : d.workout === "UPPER A + B" ? "UPPER A" : d.workout === "LOWER A + B" ? "LOWER A" : d.workout;
     if (it.kind === "lift" && prog[it.name] && !(it.name in firstWk)) { firstWk[it.name] = wi + 1; (g[gk] = g[gk] || []).push(it.name); }
   })));
   let h = `<div class="head"><div><p>Before Week 1</p><h2>Starting Weights</h2></div></div>
