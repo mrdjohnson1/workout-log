@@ -173,6 +173,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <p><b>Fri, Lower B:</b> harness Sled Sprint and Unloaded Sprint (from Week 5), Trap Bar Deadlift, Leg Press, Assisted Lateral Lunge (from Week 5), Leg Extension, Hip Abduction, Hip Adduction, Back Extension, Seated Calf Raise, then Hanging Knee Raise and DB Side Bend. Easy walk.</p>
       <p>Every day now starts with power: Push Press or Speed Bench on upper days, sled and sprints on lower days (from Week 5), Power Clean on Wednesday. In the HIIT version the upper-day power move is 3 quick sets at full weight before the barbell EMOM.</p>
       <p>The barbell press rotates through Flat, Incline and Decline across the two upper days (Week 4: Flat then Incline; Week 5: Decline then Flat; and so on). HIIT cardio stays at 3 a week and never lands on a leg day.</p>
+      <p><b>Double progression:</b> in these weeks every lift with a weight target uses double progression, except Power Clean (+5 lb each session), Speed Bench (same weight) and Plate Pinch (45 lb). Keep the weight until you hit the top of the rep range on every set, then the target moves up: 10 lb on Hack Squat, Leg Press, Trap Bar Deadlift, Hip Thrust and the calf raises, 5 lb on everything else (assisted lifts drop 5 lb of assist). Log the reps from your weakest set. From Week 25, targets pick up where Week 12 left off.</p>
       <p>Targets now build from the last week a lift was on your plan, so lifts that move around (like the barbell angles) still progress correctly. A swap is never offered if that exercise is already on the plan that week.</p>
       <p><b>Holidays:</b> the missed day joins its partner day at about half of each (Lower B with Lower A, Upper B with Upper A, Power + Arms with Upper B). The HIIT version follows the same layout as circuits, without sled work.</p>
     </details>
@@ -287,7 +288,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 69. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 70. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -1088,7 +1089,7 @@ function swapIt(w, it){
 }
 function altTarget(w, name){
   const A = ALT[name], ov = +(logs[`${w}|${name}`] || {}).t; if (ov > 0) return ov;
-  for (let k = w - 1; k >= 1; k--) { const e = logs[`${k}|${name}`] || {}; if (+e.w > 0) { const top = topReps(A.reps); return A.dp ? ((top > 0 && +e.r >= top) ? +e.w + A.inc : +e.w) : +e.w + A.inc; } }
+  for (let k = w - 1; k >= 1; k--) { if (w >= 25 && k >= 13 && k <= 24) continue; const e = logs[`${k}|${name}`] || {}; if (+e.w > 0) { const top = topReps(A.reps); return (A.dp || dpOn(w, name)) ? ((top > 0 && +e.r >= top) ? +e.w + (A.dp ? A.inc : Math.max(5, A.inc)) : +e.w) : +e.w + A.inc; } }
   const st = +(logs[`start|${name}`] || {}).w; return st > 0 ? st : null;
 }
 const cfgN = k => { const v = +(logs[`cfg|${k}`] || {}).w; return v > 0 ? v : 0; };
@@ -1327,6 +1328,13 @@ if (!(ui.day >= 0 && ui.day <= 6)) ui.day = 0;
 
 const key = (w, name, d, k) => k === "hiit" ? `${w}|${d}|HIIT` : DAYK.has(name) ? `${w}|${d}|${name}` : `${w}|${name}`;
 const memo = new Map();
+/* Double progression in the Upper/Lower weeks (4-12, 25-60), except Power Clean, Speed Bench and Plate Pinch.
+   Weeks 13-24 keep their own rules until the Athletics block is set. */
+const DP_EXEMPT = new Set(["Power Clean", "Speed Bench (flat barbell)", "Barbell Plate Pinch"]);
+const DP_BIG = new Set(["Hack Squat", "Leg Press", "Trap Bar Deadlift", "Smith Machine Standing Calf Raise", "Seated Calf Raise"]);
+const dpOn = (w, name) => NEWW(w) && !DP_EXEMPT.has(name);
+const isDP = (w, name, p) => !!(p && (p.dp || dpOn(w, name)));
+const dpInc = (w, name, p) => p.dp || !dpOn(w, name) ? p.inc : DP_BIG.has(name) ? 10 : Math.max(5, p.inc);
 function target(w, name){
   if (name === "Barbell Plate Pinch") return 45;
   const ck = w + "|" + name; if (memo.has(ck)) return memo.get(ck);
@@ -1347,7 +1355,7 @@ function target(w, name){
     const base = +e.w > 0 ? +e.w : target(s, name);
     if (base) {
       const top = topReps(findTarget(s, name));
-      out = Math.max(0, p.dp ? ((top > 0 && +e.r >= top) ? base + p.inc : base) : base + p.inc);
+      out = Math.max(0, isDP(w, name, p) ? ((top > 0 && +e.r >= top) ? base + dpInc(w, name, p) : base) : base + p.inc);
     }
   }
   memo.set(ck, out); return out;
@@ -1357,7 +1365,8 @@ function findTarget(w, name){
   for (const d of P.weeks[w - 1]) for (const it of d.items) if (it.name === name) return it.target;
   return "";
 }
-function prevW(w, name){ let s = w - 1; while (s >= 1 && dayOf(s, name) < 0 && !(+(logs[`${s}|${name}`] || {}).w > 0)) s--; return s; }
+/* From Week 25, targets pick up where Week 12 left off (Weeks 13-24 are skipped) */
+function prevW(w, name){ let s = w - 1; while (s >= 1 && (w >= 25 && s >= 13 && s <= 24 || dayOf(s, name) < 0 && !(+(logs[`${s}|${name}`] || {}).w > 0))) s--; return s; }
 function lastTime(w, name){
   const p = prog[name], s = p ? prevW(w, name) : 0; if (!p || s < 1) return null;
   const e = logs[`${s}|${name}`]; return e && (+e.w || +e.r) ? e : null;
@@ -1513,8 +1522,8 @@ function cardBody(w, di, it){
   if (p) {
     const first = prevW(w, it.name) < 1;
     if (first) hint = t && !ovr ? "Starting weight" : (t ? "" : "Set a starting weight on the Start screen");
-    if (p.dp && isAssist(it.name)) hint += `${hint ? ". " : ""}Assist weight: less is harder. Hit <b>${top}</b> reps on every set and the next target drops 5 lb${t === 0 ? ". At 0 you're doing full body weight" : ""}`;
-    else if (p.dp) hint += `${hint ? ". " : ""}Double progression: hit <b>${top}</b> reps on every set to move up ${Math.abs(p.inc) || 5} lb`;
+    if (isDP(w, it.name, p) && isAssist(it.name)) hint += `${hint ? ". " : ""}Assist weight: less is harder. Hit <b>${top}</b> reps on every set and the next target drops 5 lb${t === 0 ? ". At 0 you're doing full body weight" : ""}`;
+    else if (isDP(w, it.name, p)) hint += `${hint ? ". " : ""}Double progression: hit <b>${top}</b> reps on every set to move up ${Math.abs(dpInc(w, it.name, p)) || 5} lb`;
     else if (ovr) hint += "Your target. Tap Reset for automatic";
     else if (t && !first) hint += p.inc ? `+${p.inc} lb from last time` : "Same weight as last time";
     if (lt) hint += ` · Last: <b>${lt.w ? fmt(+lt.w) + " lb" : "-"}${lt.r ? " x " + lt.r : ""}</b>`;
