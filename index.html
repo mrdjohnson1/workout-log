@@ -288,7 +288,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 70. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 71. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -825,7 +825,7 @@ function mealTotals(date){
   if (snack0 && snack0.cookie) notes.push("Cookies before an evening workout count as that night's cookies, so they're part of the 2,100 and the meal trim, not extra.");
   return h + (notes.length ? `<small style="display:block;margin-top:6px;color:var(--mute)">${notes.join(" ")}</small>` : "") + `</div>`;
 }
-function mealSection(t){
+function mealSection(t){ return ""; /* meal tracking removed (v71) */
   return hydrationCard(isoD(t));
   const date = isoD(t);
   return `<h3 class="grp" id="meals">Meals, ${dstr(t)}</h3>` + MSLOTS.map(([s, label]) => { const m = MBY[(logs[mealKey(date, s)] || {}).m];
@@ -839,7 +839,7 @@ function weekendTabs(wk){
 }
 function renderMealDay(wk){
   const t = weekDate(wk, ui.day);
-  $("day").innerHTML = `<div class="head"><div><p>${ui.day === 5 ? "Saturday" : "Sunday"}, ${dstr(t)} | ${wk ? `Week ${wk}` : "Warm-up week"}</p><h2>Zone 2 + Meals</h2></div></div>
+  $("day").innerHTML = `<div class="head"><div><p>${ui.day === 5 ? "Saturday" : "Sunday"}, ${dstr(t)} | ${wk ? `Week ${wk}` : "Warm-up week"}</p><h2>Zone 2</h2></div></div>
   <div class="note">No lifting today. Optional easy Zone 2 ride in TrainerRoad.</div>` + (wk % 12 === 0 && ui.day === 5 ? benchCard(wk) : z2Card(wk)) + mealSection(t);
 }
 const isAssist = n => /^(C\d\. )?Assisted (Pull|Chin|Dips)/.test(n);
