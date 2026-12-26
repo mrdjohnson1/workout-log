@@ -169,7 +169,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <p><b>Mon, Upper A:</b> Push Press 4 x 3-5 (power), barbell press, Machine Chest Press, Assisted Dips; Lat Pulldown, Chest-Supported Row, Bent-Over Row, Close-Grip Lat Pulldown, Straight-Arm Pulldown, Incline Bench Cable Pull; Seated DB Shoulder Press, DB Lateral Raise, DB Arnold Press, Face Pull. HIIT cardio.</p>
       <p><b>Tue, Lower A:</b> sled March-to-Sprint and Lateral Sled Drag (from Week 5), Hack Squat, Hip Thrust Machine and Assisted Bulgarian Split Squat (from Week 5; DB Step-Up in Week 4), Lying Leg Curl, Smith Calf Raise, then Cable Crunch, Plank, Cable Wood Chopper. Easy walk.</p>
       <p><b>Wed, Power + Arms:</b> Power Clean 5 x 5, then A1/A2 EZ-Bar Curl and Rope Pushdown, D1/D2 Hammer Curl and Single-Arm Pushdown, EZ-Bar Reverse Curl, wrist curls, Plate Pinch, Fireman's Carry. HIIT cardio.</p>
-      <p><b>Thu, Upper B:</b> Speed Bench 6 x 3 at about 50-60% of your flat bench (power), barbell press (next angle), Incline DB Press, Pec Deck; Assisted Pull-ups, Seated Cable Row, One-Arm DB Row, HS Iso-Lateral T-Bar Row, HS Iso-Lateral Low Row, HS Iso-Lateral Front Lat Pulldown; HS Iso-Lateral Shoulder Press, Cable Lateral Raise, DB Shoulder Shrug; then B1/B2 Incline DB Curl and Overhead Triceps Ext. HIIT cardio.</p>
+      <p><b>Thu, Upper B:</b> Speed Bench 6 x 3 at about 50-60% of your flat bench (power), barbell press (next angle), Incline DB Press, Pec Deck; Assisted Pull-ups, Seated Cable Row, One-Arm DB Row, Flex Fitness Plate-Loaded T-Bar Row, HS Iso-Lateral Low Row, HS Iso-Lateral Front Lat Pulldown; HS Iso-Lateral Shoulder Press, Cable Lateral Raise, DB Shoulder Shrug; then B1/B2 Incline DB Curl and Overhead Triceps Ext. HIIT cardio.</p>
       <p><b>Fri, Lower B:</b> harness Sled Sprint and Unloaded Sprint (from Week 5), Trap Bar Deadlift, Leg Press, Assisted Lateral Lunge (from Week 5), Leg Extension, Hip Abduction, Hip Adduction, Back Extension, Seated Calf Raise, then Hanging Knee Raise and DB Side Bend. Easy walk.</p>
       <p>Every day now starts with power: Push Press or Speed Bench on upper days, sled and sprints on lower days (from Week 5), Power Clean on Wednesday. In the HIIT version the upper-day power move is 3 quick sets at full weight before the barbell EMOM.</p>
       <p>The barbell press rotates through Flat, Incline and Decline across the two upper days (Week 4: Flat then Incline; Week 5: Decline then Flat; and so on). HIIT cardio stays at 3 a week and never lands on a leg day.</p>
@@ -289,7 +289,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 73. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 74. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -635,7 +635,7 @@ const HOL_HALF = new Set(["Seated DB Shoulder Press", "DB Lateral Raise", "Rever
 const NEWW = w => (w >= 4 && w <= 12) || w >= 25;
 const BBP = ["Flat Barbell Press", "Incline Barbell Press", "Decline Barbell Press"];
 const bbp = (w, slot) => BBP[(2 * (w - 4) + slot) % 3];
-[["HS Iso-Lateral Shoulder Press", 5, true], ["Seated Calf Raise", 5, false], ["Push Press", 5, true], ["Speed Bench (flat barbell)", 0, false], ["HS Iso-Lateral T-Bar Row", 10, true], ["HS Iso-Lateral Low Row", 10, true], ["HS Iso-Lateral Front Lat Pulldown", 10, true]].forEach(([name, inc, dp]) => {
+[["HS Iso-Lateral Shoulder Press", 5, true], ["Seated Calf Raise", 5, false], ["Push Press", 5, true], ["Speed Bench (flat barbell)", 0, false], ["Flex Fitness Plate-Loaded T-Bar Row", 10, true], ["HS Iso-Lateral Low Row", 10, true], ["HS Iso-Lateral Front Lat Pulldown", 10, true]].forEach(([name, inc, dp]) => {
   if (!prog[name]) { const p = {name, back: 1, inc, dp}; P.progression.push(p); prog[name] = p; } });
 const PWR_NOTE = {"Push Press": "Dip and drive with your legs, then press overhead fast. End each set before the reps slow down.",
   "Speed Bench (flat barbell)": "About 50-60% of your Flat Barbell Press. Every rep as fast as possible; keep this weight while the bar stays fast."};
@@ -655,7 +655,7 @@ function ulLift(w){
       L("E1. DB Wrist Curl (pronated)", "2 x 15-20"), L("E2. DB Wrist Curl (supinated)", "2 x 15-20"),
       L("Barbell Plate Pinch", "3 x 30 sec"), L("Fireman's Carry (DB or Kettlebell)", "3 x 40 yards")],
     "UPPER B": [L("Speed Bench (flat barbell)", "6 x 3"), L(bbp(w, 1), "4 x 6-10"), L("Incline DB Press", "3 x 8-12"), L("Pec Deck", "3 x 12-15"),
-      L("Assisted Pull-ups", "3 x 6-10"), L("Seated Cable Row", "4 x 8-12"), L("One-Arm DB Row", "3 x 8-12 each arm"), L("HS Iso-Lateral T-Bar Row", "3 x 8-12"), L("HS Iso-Lateral Low Row", "3 x 10-12"), L("HS Iso-Lateral Front Lat Pulldown", "3 x 10-12"),
+      L("Assisted Pull-ups", "3 x 6-10"), L("Seated Cable Row", "4 x 8-12"), L("One-Arm DB Row", "3 x 8-12 each arm"), L("Flex Fitness Plate-Loaded T-Bar Row", "3 x 8-12"), L("HS Iso-Lateral Low Row", "3 x 10-12"), L("HS Iso-Lateral Front Lat Pulldown", "3 x 10-12"),
       L("HS Iso-Lateral Shoulder Press", "3 x 8-12"), L("Cable Lateral Raise", "3 x 12-15"), L("DB Shoulder Shrug", "3 x 12-15"),
       L("B1. Incline DB Curl", "3 x 10-12"), L("B2. Overhead Cable Triceps Ext", "3 x 10-15")],
     "LOWER B": [...(sled ? [L("Sled Sprint (harness drag)", "4 x 10 yd"), L("Unloaded Sprint", "3 x 10 yd")] : []),
@@ -684,7 +684,7 @@ function ulHiit(w){
       c("E1. DB Wrist Curl (pronated)", "15-20", "Circuit", "Round 1 palms down, rounds 2 and 3 palms up (E2), same weight"),
       c("Barbell Plate Pinch", "hold 30 sec"), c("Fireman's Carry (DB or Kettlebell)", "40 yards")],
     "UPPER B": [pw("Speed Bench (flat barbell)"), op(bbp(w, 1), "4-5 per minute", "EMOM 8 min"), c("Incline DB Press", "12-14"), c("Pec Deck", "14-16"),
-      c("Assisted Pull-ups", "8-10"), c("Seated Cable Row", "10-12"), c("One-Arm DB Row", "10-12 each arm"), c("HS Iso-Lateral T-Bar Row", "10-12"), c("HS Iso-Lateral Low Row", "12-14"), c("HS Iso-Lateral Front Lat Pulldown", "12-14"),
+      c("Assisted Pull-ups", "8-10"), c("Seated Cable Row", "10-12"), c("One-Arm DB Row", "10-12 each arm"), c("Flex Fitness Plate-Loaded T-Bar Row", "10-12"), c("HS Iso-Lateral Low Row", "12-14"), c("HS Iso-Lateral Front Lat Pulldown", "12-14"),
       c("HS Iso-Lateral Shoulder Press", "10-12"), c("Cable Lateral Raise", "14-16"), c("DB Shoulder Shrug", "14-16"),
       c("B1. Incline DB Curl", "14-16"), c("B2. Overhead Cable Triceps Ext", "14-16")],
     "LOWER B": [op("Trap Bar Deadlift", "4-5 per minute", "EMOM 8 min"), lc("Leg Press", "14-16"),
@@ -1075,7 +1075,7 @@ const MINWB = {};
  ["Pec Deck", [["Cable Fly", "3 x 12-15", 2.5, false]]],
  ["Face Pull", [["Reverse Pec Deck", "3 x 12-15", 2.5, false], ["Cable Rear-Delt Fly", "3 x 12-15", 2.5, false]]],
  ["Bent-Over Row", [["HS Iso-Lateral Row", "3 x 8-12", 10, true]]],
- ["HS Iso-Lateral T-Bar Row", [["HS Iso-Lateral D.Y. Row", "3 x 8-12", 10, true]]],
+ ["Flex Fitness Plate-Loaded T-Bar Row", [["HS Iso-Lateral D.Y. Row", "3 x 8-12", 10, true], ["HS Iso-Lateral T-Bar Row", "3 x 8-12", 10, true]]],
  ["HS Iso-Lateral Low Row", [["HS MTS Iso-Lateral Row", "3 x 10-12", 10, true]]],
  ["HS Iso-Lateral Front Lat Pulldown", [["HS MTS Iso-Lateral Front Pulldown", "3 x 10-12", 10, true], ["HS Iso-Lateral Wide Pulldown", "3 x 10-12", 10, true]]],
  ["Seated Cable Row", [["HS Iso-Lateral Row", "4 x 8-12", 10, true], ["HS Iso-Lateral Low Row", "4 x 8-12", 10, true]]],
