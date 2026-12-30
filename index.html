@@ -221,6 +221,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <p>Push-ups: pick Smith Machine or Hammer Strength Rack on the card, then choose the Level (5 to 0) where you set the bar in place of a weight. Move one level when you hit the top of the reps on every set.</p>
     </details>
     <details><summary>HIIT cardio rotation</summary>
+      <p><b>Precor ellipticals (Week 5 on):</b> settings read Incline first, then Resistance. To make the Precor feel like a Life Fitness, the incline stays low (1-4) so you push forward against the resistance instead of getting help from the slope, and resistance runs about 25% higher than before (up to 20). Warm-up, recover and cool-down use incline 1-2, pushes and sprints 2-3, hill pushes 4. Steady-state elliptical weeks use the same settings.</p>
       <p><b>From Week 5:</b> to save your legs and knees, HIIT cardio uses only the Elliptical and Stair Master, every other week: Elliptical in Weeks 5, 7, 9 and so on, Stair Master in Weeks 6, 8, 10. Each machine goes up a level every time it comes back: Beginner-Intermediate (Weeks 5-6), Intermediate (7-8), Intermediate-Advanced (9-10), Advanced (11-12), then Advanced+ 40-minute sessions from Week 13. After steady state: Intermediate-Advanced (Weeks 49-50), Advanced (51-52), Advanced+ from Week 53. The treadmill and air bike are out of HIIT for now; the steady-state weeks (25-48) keep their own rotation. The older notes below describe Weeks 1-4.</p>
       <p>Your 3 weekly HIIT sessions use one machine per week on a 3-week loop: Week 1 elliptical, Week 2 Stair Master, Week 3 treadmill run, then it starts over.</p>
       <p>The elliptical has levels too. Advanced is your original 20-minute elliptical routine (Resistance 5 to 14, Incline 5 to 11); the levels below it lower the resistance and incline: Beginner peaks at Resistance 10, Incline 7; Beginner-Intermediate at 11 and 8; Intermediate at 12 and 9; Intermediate-Advanced at 13 and 10.</p>
@@ -292,7 +293,7 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <label style="display:block;margin:10px 0 4px;font-weight:600" for="gskeep">Backups to keep</label>
       <div class="btns"><input id="gskeep" type="number" inputmode="numeric" min="1" max="999" value="62" style="flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px"><button class="btn" id="gskeepsave">Save</button></div>
     </details>
-    <p id="appver" style="color:var(--mute);margin:8px 0">App version 79. Each day of every week has its own Dead Hang check.</p>
+    <p id="appver" style="color:var(--mute);margin:8px 0">App version 80. Each day of every week has its own Dead Hang check.</p>
     <details open><summary>Back up your log</summary>
       <p>Your log is saved on this phone, and in your Google Sheet if sync is on. Save a backup every week or two, and before deleting the app or clearing Safari data. Either file type restores everything, including which days you switched to HIIT; the .csv also opens in Google Sheets or Excel. Lift Log backups restore here too. Saving opens your device's save or share options: on iPhone choose Save to Files (or Google Drive, Dropbox and similar), on Android pick Drive or Files.</p>
       <div class="btns"><button class="btn pri" id="bk">Save backup (.json)</button><button class="btn pri" id="bkc">Save backup (.csv)</button></div>
@@ -978,7 +979,23 @@ function ssVariant(w, it){
   if (M === "S") { const lv = SS_S[L]; return {...it, name: "Steady State Stair Master (30 min)", level: LVL[L], target: LVL[L], intervals: body(`Level ${lv} (about ${17 + 7 * lv} steps/min)`)}; }
   const [rr, ii] = SS_E[L]; return {...it, name: "Steady State Elliptical (30 min)", level: LVL[L], target: LVL[L], intervals: body(`Resistance ${rr}, Incline ${ii}`)};
 }
-function hiitVariant(w, d, it){ return withTimeline(w, hiitVariant0(w, d, it)); }
+/* Week 5 on: Precor elliptical tuned to feel like a Life Fitness. Incline stays low (1-4) so you push against the resistance,
+   resistance runs about 25% higher (max 20), and settings read Incline first. */
+const precorRes = n => Math.min(20, Math.max(1, Math.round(n * 1.25)));
+function precorInc(old, ctx){
+  if (/hill/i.test(ctx)) return 4;
+  if (/push|hard|sprint/i.test(ctx) && !/recover|easy|warm-up|cool-down|catch your breath/i.test(ctx)) return old <= 6 ? 2 : 3;
+  return old <= 5 ? 1 : 2;
+}
+function precorText(t, ctx){
+  return String(t).replace(/Resistance (\d+)(?:-(\d+))?( down to (\d+))?, Incline (\d+)/g, (m, a, b, dn, c, inc) =>
+    `Incline ${precorInc(+inc, ctx)}, Resistance ${precorRes(+a)}${b ? "-" + precorRes(+b) : ""}${dn ? " down to " + precorRes(+c) : ""}`);
+}
+function precorize(w, v){
+  if (w < 5 || !/Elliptical/.test(v.name || "")) return v;
+  return {...v, intervals: (v.intervals || []).map(x => ({...x, target: precorText(x.target, x.name + " " + x.target)}))};
+}
+function hiitVariant(w, d, it){ return precorize(w, withTimeline(w, hiitVariant0(w, d, it))); }
 function withTimeline(w, v){
   const iv = v.intervals || [];
   if (w < 5 || /^Steady/.test(v.name) || !iv.length || iv[0].name !== "Warm Up" || iv[iv.length - 1].name !== "Cool Down") return v;
@@ -1203,7 +1220,8 @@ const ellMode = (w, d) => (logs[`${w}|${d}|ELL`] || {}).m || (logs["cfg|ell"] ||
 function ellResOnly(it){
   const bump = (v, inc) => Math.min(20, v + Math.max(0, Math.round((inc - 5) / 2)));
   return {...it, intervals: it.intervals.map(iv => ({name: iv.name.replace("(hill)", "(heavy)"),
-    target: iv.target.replace(/Resistance (\d+)(?:-(\d+)| down to (\d+))?, Incline (\d+)/, (m0, a, b, c, inc) => `Resistance ${bump(+a, +inc)}${b ? "-" + bump(+b, +inc) : c ? " down to " + bump(+c, +inc) : ""}`).replace(", glute focus", ", drive through your heels")}))};
+    target: iv.target.replace(/Resistance (\d+)(?:-(\d+)| down to (\d+))?, Incline (\d+)/, (m0, a, b, c, inc) => `Resistance ${bump(+a, +inc)}${b ? "-" + bump(+b, +inc) : c ? " down to " + bump(+c, +inc) : ""}`)
+      .replace(/Incline (\d+), Resistance (\d+)(?:-(\d+)| down to (\d+))?/, (m0, inc, a, b, c) => `Resistance ${Math.min(20, +a + (+inc >= 4 ? 1 : 0))}${b ? "-" + Math.min(20, +b + (+inc >= 4 ? 1 : 0)) : c ? " down to " + c : ""}`).replace(", glute focus", ", drive through your heels")}))};
 }
 function ellSel(w, d){
   const m = ellMode(w, d);
